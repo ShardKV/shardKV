@@ -1,0 +1,17 @@
+# cluster.conf.example  -- copy to cluster.conf and edit hosts/ports.
+# Each person uses their OWN port range so clusters never collide:
+#   Ankita: 21000-21099    Agilan: 22000-22099
+# Hosts: Khoury Linux machines. The order of "server" lines
+# for a shard is the initial chain: first = head, last = tail.
+
+shards 1
+coordinator 0 HOST_A 21000
+server 1 shard 0 HOST_B 21001    # head
+server 2 shard 0 HOST_C 21002    # middle
+server 3 shard 0 HOST_D 21003    # tail
+spare  4 shard 0 HOST_D 21004
+
+option rpc_timeout_ms   500
+option ping_interval_ms 100
+option suspect_after_ms 1000
+option server_threads   64

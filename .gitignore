@@ -1,0 +1,8 @@
+build/
+build-debug/
+build-tsan/
+*.o
+*.d
+*.csv
+logs/
+cluster.conf
