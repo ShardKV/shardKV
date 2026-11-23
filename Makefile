@@ -1,0 +1,75 @@
+# Makefile  -
+#
+#   make            release build (-O2) of every binary into build/
+#   make debug      AddressSanitizer + UBSan build into build-debug/ (use while developing)
+#   make tsan       ThreadSanitizer build into build-tsan/ (finds data races)
+#   make test       build and run all unit tests
+#   make clean
+
+
+CXX      ?= g++
+STD      ?= c++17
+OPT      ?= -O2
+SAN      ?=
+CXXFLAGS := $(OPT) $(SAN) -std=$(STD) -Wall -Wextra -pthread -Isrc -MMD -MP
+LDFLAGS  := -pthread $(SAN)
+BUILD    ?= build
+
+# Library code shared by every binary. Add new .cpp files here as they are created.
+LIB_SRCS := \
+  src/common/types.cpp \
+  src/common/codec.cpp \
+  src/common/messages.cpp \
+  src/common/config.cpp \
+  src/common/log.cpp \
+  src/transport/fault.cpp \
+  src/transport/rpc_client.cpp \
+  src/transport/rpc_server.cpp \
+  src/kv/kv_stubs.cpp \
+  src/client/kvclient_stub.cpp \
+  src/server/commit_waiters_stub.cpp
+
+TEST_SRCS := $(wildcard tests/test_*.cpp)
+
+LIB_OBJS  := $(LIB_SRCS:%.cpp=$(BUILD)/%.o)
+TEST_OBJS := $(TEST_SRCS:%.cpp=$(BUILD)/%.o)
+
+BINS := $(BUILD)/server $(BUILD)/coordinator $(BUILD)/echo_client $(BUILD)/unit_tests
+
+.PHONY: all debug tsan test clean
+all: $(BINS)
+
+# Debug build goes to a separate directory so it never mixes with release objects.
+debug:
+	$(MAKE) BUILD=build-debug OPT="-O0 -g -fno-omit-frame-pointer" SAN="-fsanitize=address,undefined" all
+
+# ThreadSanitizer build: finds data races. 
+tsan:
+	$(MAKE) BUILD=build-tsan OPT="-O1 -g" SAN="-fsanitize=thread" all
+
+$(BUILD)/libshardkv.a: $(LIB_OBJS)
+	ar rcs $@ $^
+
+$(BUILD)/server: $(BUILD)/src/server/main.o $(BUILD)/libshardkv.a
+	$(CXX) -o $@ $^ $(LDFLAGS)
+
+$(BUILD)/coordinator: $(BUILD)/src/coordinator/main.o $(BUILD)/libshardkv.a
+	$(CXX) -o $@ $^ $(LDFLAGS)
+
+$(BUILD)/echo_client: $(BUILD)/tools/echo_client.o $(BUILD)/libshardkv.a
+	$(CXX) -o $@ $^ $(LDFLAGS)
+
+$(BUILD)/unit_tests: $(TEST_OBJS) $(BUILD)/libshardkv.a
+	$(CXX) -o $@ $^ $(LDFLAGS)
+
+$(BUILD)/%.o: %.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+test: $(BUILD)/unit_tests
+	./$(BUILD)/unit_tests
+
+clean:
+	rm -rf build build-debug build-tsan
+
+-include $(LIB_OBJS:.o=.d) $(TEST_OBJS:.o=.d)
