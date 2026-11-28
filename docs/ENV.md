@@ -21,3 +21,11 @@
 
 - Hosts are shared with other students: always run `scripts/stop_cluster.sh` when done.
 - Performance runs: late evening, 3–5 repetitions, report mean and variability.
+
+## Network baseline (echo, 4 threads x 2000 calls, Step 10 smoke test)
+
+| Path | p50 | p99 | Throughput |
+|---|---|---|---|
+| Same host (localhost) | 188 us | 575 us | ~16,600 req/s |
+| linux-075 -> linux-076 | 327 us | 625 us | ~11,800 req/s |
+- Sanitizers: only AddressSanitizer works on Khoury (libubsan and libtsan aren't installed), so make debug uses ASan only and make tsan doesn't link.
