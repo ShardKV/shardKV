@@ -41,7 +41,7 @@ all: $(BINS)
 
 # Debug build goes to a separate directory so it never mixes with release objects.
 debug:
-	$(MAKE) BUILD=build-debug OPT="-O0 -g -fno-omit-frame-pointer" SAN="-fsanitize=address,undefined" all
+	$(MAKE) BUILD=build-debug OPT="-O0 -g -fno-omit-frame-pointer" SAN="-fsanitize=address" all
 
 # ThreadSanitizer build: finds data races. 
 tsan:

@@ -28,3 +28,4 @@
 |---|---|---|---|
 | Same host (localhost) | 188 us | 575 us | ~16,600 req/s |
 | linux-075 -> linux-076 | 327 us | 625 us | ~11,800 req/s |
+- Sanitizers: only AddressSanitizer works on Khoury (libubsan and libtsan aren't installed), so make debug uses ASan only and make tsan doesn't link.
