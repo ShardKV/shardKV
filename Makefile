@@ -37,7 +37,7 @@ TEST_SRCS := $(wildcard tests/test_*.cpp)
 LIB_OBJS  := $(LIB_SRCS:%.cpp=$(BUILD)/%.o)
 TEST_OBJS := $(TEST_SRCS:%.cpp=$(BUILD)/%.o)
 
-BINS := $(BUILD)/server $(BUILD)/coordinator $(BUILD)/echo_client $(BUILD)/unit_tests $(BUILD)/kvcli $(BUILD)/t1_check $(BUILD)/kvctl
+BINS := $(BUILD)/server $(BUILD)/coordinator $(BUILD)/echo_client $(BUILD)/unit_tests $(BUILD)/kvcli $(BUILD)/t1_check $(BUILD)/kvctl $(BUILD)/kvbench
 
 .PHONY: all debug tsan test clean
 all: $(BINS)
@@ -84,4 +84,7 @@ $(BUILD)/t1_check: $(BUILD)/tools/t1_check.o $(BUILD)/libshardkv.a
 	$(CXX) -o $@ $^ $(LDFLAGS)
 
 $(BUILD)/kvctl: $(BUILD)/tools/kvctl.o $(BUILD)/libshardkv.a
+	$(CXX) -o $@ $^ $(LDFLAGS)
+
+$(BUILD)/kvbench: $(BUILD)/tools/kvbench.o $(BUILD)/libshardkv.a
 	$(CXX) -o $@ $^ $(LDFLAGS)
