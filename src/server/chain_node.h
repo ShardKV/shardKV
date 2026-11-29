@@ -26,14 +26,17 @@ class ChainNode {
   ClientResp onClient(const ClientReq& req);
   WaitCommitResp onWaitCommit(const WaitCommitReq& req);
   ForwardResp onForward(const ForwardReq& req);
+  AckResp onAck(const AckReq& req);
   DumpResp onDump(const DumpReq& req);
 
-  Reply applyOp(const Op& op);        
-  void passOn(const Op& op, const Reply& rep);    
+  Reply applyOp(const Op& op);                  
+  void passOn(const Op& op, const Reply& rep);  
+  void scheduleAck(uint64_t opIndex);           
   void recover();
   void pingLoop(const std::atomic<bool>& stop);
   void forwardLoop(const std::atomic<bool>& stop);
-  void installView(const View& v);   
+  void ackLoop(const std::atomic<bool>& stop);
+  void installView(const View& v);              
   bool isHead() const { return view_.head() == id_; }
   bool isTail() const { return view_.tail() == id_; }
 
@@ -51,6 +54,9 @@ class ChainNode {
   std::map<uint64_t, Op> pending_;
   std::deque<Op> outQueue_;
   std::condition_variable outCv_;
+  uint64_t ackToSend_ = 0;
+  uint64_t ackSent_ = 0;
+  std::condition_variable ackCv_;
   RpcClient rpc_;
   std::unique_ptr<RpcServer> srv_;
 };

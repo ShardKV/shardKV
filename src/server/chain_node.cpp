@@ -39,9 +39,17 @@ Reply ChainNode::applyOp(const Op& op) {
   return rep;
 }
 
+void ChainNode::scheduleAck(uint64_t opIndex) {
+  if (opIndex > ackToSend_) {
+    ackToSend_ = opIndex;
+    ackCv_.notify_one();
+  }
+}
+
 void ChainNode::passOn(const Op& op, const Reply& rep) {
   if (isTail()) {
     waiters_.notify(op.clientId, op.seq, rep);
+    scheduleAck(op.opIndex);
   } else {
     pending_[op.opIndex] = op;
     outQueue_.push_back(op);
@@ -134,6 +142,19 @@ ForwardResp ChainNode::onForward(const ForwardReq& req) {
   return resp;
 }
 
+AckResp ChainNode::onAck(const AckReq& req) {
+  AckResp resp;
+  std::lock_guard<std::mutex> g(mu_);
+  if (req.viewNum != view_.num) {
+    resp.status = Status::ERR_STALE_VIEW;
+    return resp;
+  }
+  pending_.erase(pending_.begin(), pending_.upper_bound(req.opIndex));
+  if (!isHead()) scheduleAck(req.opIndex);
+  resp.status = Status::OK;
+  return resp;
+}
+
 WaitCommitResp ChainNode::onWaitCommit(const WaitCommitReq& req) {
   WaitCommitResp resp;
   {
@@ -203,6 +224,41 @@ void ChainNode::forwardLoop(const std::atomic<bool>& stop) {
   }
 }
 
+void ChainNode::ackLoop(const std::atomic<bool>& stop) {
+  while (!stop) {
+    uint64_t n;
+    NodeAddr pred;
+    uint64_t viewNum;
+    {
+      std::unique_lock<std::mutex> lk(mu_);
+      ackCv_.wait_for(lk, std::chrono::milliseconds(100), [&] { return ackToSend_ > ackSent_ || stop; });
+      if (stop) break;
+      if (ackToSend_ <= ackSent_) continue;
+      int p = view_.predecessorOf(id_);
+      if (p < 0) {
+        ackSent_ = ackToSend_;
+        continue;
+      }
+      n = ackToSend_;
+      pred = cfg_.node(p).addr;
+      viewNum = view_.num;
+    }
+
+    AckReq req;
+    req.viewNum = viewNum;
+    req.opIndex = n;
+    AckResp resp;
+    bool ok = rpc_.call(pred, req, resp, cfg_.rpcTimeoutMs()) && resp.status == Status::OK;
+
+    if (ok) {
+      std::lock_guard<std::mutex> g(mu_);
+      if (n > ackSent_) ackSent_ = n;
+    } else {
+      std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+  }
+}
+
 void ChainNode::pingLoop(const std::atomic<bool>& stop) {
   while (!stop) {
     PingReq req;
@@ -251,6 +307,7 @@ void ChainNode::run(const std::atomic<bool>& stop) {
   srv_->handle<ClientReq, ClientResp>([this](const ClientReq& r) { return onClient(r); });
   srv_->handle<WaitCommitReq, WaitCommitResp>([this](const WaitCommitReq& r) { return onWaitCommit(r); });
   srv_->handle<ForwardReq, ForwardResp>([this](const ForwardReq& r) { return onForward(r); });
+  srv_->handle<AckReq, AckResp>([this](const AckReq& r) { return onAck(r); });
   srv_->handle<DumpReq, DumpResp>([this](const DumpReq& r) { return onDump(r); });
 
   srv_->start();
@@ -258,8 +315,11 @@ void ChainNode::run(const std::atomic<bool>& stop) {
 
   std::thread pinger([this, &stop] { pingLoop(stop); });
   std::thread forwarder([this, &stop] { forwardLoop(stop); });
+  std::thread acker([this, &stop] { ackLoop(stop); });
   while (!stop) std::this_thread::sleep_for(std::chrono::milliseconds(200));
   outCv_.notify_all();
+  ackCv_.notify_all();
+  acker.join();
   forwarder.join();
   pinger.join();
   srv_->stop();
