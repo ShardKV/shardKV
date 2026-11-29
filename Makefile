@@ -29,15 +29,15 @@ LIB_SRCS := \
   src/kv/kvstore.cpp \
   src/server/chain_node.cpp \
   src/kv/dedup.cpp \
-  src/client/kvclient_stub.cpp \
-  src/server/commit_waiters_stub.cpp
+  src/client/kvclient.cpp \
+  src/server/commit_waiters.cpp
 
 TEST_SRCS := $(wildcard tests/test_*.cpp)
 
 LIB_OBJS  := $(LIB_SRCS:%.cpp=$(BUILD)/%.o)
 TEST_OBJS := $(TEST_SRCS:%.cpp=$(BUILD)/%.o)
 
-BINS := $(BUILD)/server $(BUILD)/coordinator $(BUILD)/echo_client $(BUILD)/unit_tests
+BINS := $(BUILD)/server $(BUILD)/coordinator $(BUILD)/echo_client $(BUILD)/unit_tests $(BUILD)/kvcli
 
 .PHONY: all debug tsan test clean
 all: $(BINS)
@@ -76,3 +76,6 @@ clean:
 	rm -rf build build-debug build-tsan
 
 -include $(LIB_OBJS:.o=.d) $(TEST_OBJS:.o=.d)
+
+$(BUILD)/kvcli: $(BUILD)/tools/kvcli.o $(BUILD)/libshardkv.a
+	$(CXX) -o $@ $^ $(LDFLAGS)
