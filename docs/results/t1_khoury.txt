@@ -1,0 +1,61 @@
+run 1:
+ops per shard: 0=2546 1=2454
+T1 PASS 5000 ops
+run 2:
+ops per shard: 0=2498 1=2502
+T1 PASS 5000 ops
+run 3:
+ops per shard: 0=2461 1=2539
+T1 PASS 5000 ops
+run 4:
+ops per shard: 0=2507 1=2493
+T1 PASS 5000 ops
+run 5:
+ops per shard: 0=2536 1=2464
+T1 PASS 5000 ops
+run 6:
+ops per shard: 0=2427 1=2573
+T1 PASS 5000 ops
+run 7:
+ops per shard: 0=2479 1=2521
+T1 PASS 5000 ops
+run 8:
+ops per shard: 0=2522 1=2478
+T1 PASS 5000 ops
+run 9:
+ops per shard: 0=2514 1=2486
+T1 PASS 5000 ops
+run 10:
+ops per shard: 0=2516 1=2484
+T1 PASS 5000 ops
+run 11:
+ops per shard: 0=2508 1=2492
+T1 PASS 5000 ops
+run 12:
+ops per shard: 0=2519 1=2481
+T1 PASS 5000 ops
+run 13:
+ops per shard: 0=2442 1=2558
+T1 PASS 5000 ops
+run 14:
+ops per shard: 0=2475 1=2525
+T1 PASS 5000 ops
+run 15:
+ops per shard: 0=2488 1=2512
+T1 PASS 5000 ops
+run 16:
+ops per shard: 0=2522 1=2478
+T1 PASS 5000 ops
+run 17:
+ops per shard: 0=2479 1=2521
+T1 PASS 5000 ops
+run 18:
+ops per shard: 0=2556 1=2444
+T1 PASS 5000 ops
+run 19:
+ops per shard: 0=2502 1=2498
+T1 PASS 5000 ops
+run 20:
+ops per shard: 0=2547 1=2453
+T1 PASS 5000 ops
+T1: 20/20 runs passed
