@@ -25,7 +25,8 @@ LIB_SRCS := \
   src/transport/fault.cpp \
   src/transport/rpc_client.cpp \
   src/transport/rpc_server.cpp \
-  src/kv/kv_stubs.cpp \
+  src/kv/kvstore.cpp \
+  src/kv/dedup.cpp \
   src/client/kvclient_stub.cpp \
   src/server/commit_waiters_stub.cpp
 
@@ -48,7 +49,7 @@ tsan:
 	$(MAKE) BUILD=build-tsan OPT="-O1 -g" SAN="-fsanitize=thread" all
 
 $(BUILD)/libshardkv.a: $(LIB_OBJS)
-	ar rcs $@ $^
+	rm -f $@ && ar rcs $@ $^
 
 $(BUILD)/server: $(BUILD)/src/server/main.o $(BUILD)/libshardkv.a
 	$(CXX) -o $@ $^ $(LDFLAGS)
