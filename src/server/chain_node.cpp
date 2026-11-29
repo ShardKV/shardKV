@@ -1,6 +1,7 @@
 #include "server/chain_node.h"
 
 #include <chrono>
+#include <string>
 #include <thread>
 
 #include "common/log.h"
@@ -23,6 +24,29 @@ ChainNode::ChainNode(int id, const Config& cfg, Storage& storage)
   view_.num = 1;
   view_.shard = shard_;
   view_.chain = cfg.initialChain(shard_);
+}
+
+Reply ChainNode::applyOp(const Op& op) {
+  Reply rep = kv_.apply(op);
+  storage_.append(op);
+  storage_.sync();
+  dedup_.record(op.clientId, op.seq, rep);
+  lastApplied_ = op.opIndex;
+  std::string entry = std::to_string(logHash_) + "|" + std::to_string(op.opIndex) + "|" +
+                      std::to_string(op.clientId) + "|" + std::to_string(op.seq) + "|" + opName(op.type) +
+                      "|" + op.key + "|" + op.value;
+  logHash_ = fnv1a(entry);
+  return rep;
+}
+
+void ChainNode::passOn(const Op& op, const Reply& rep) {
+  if (isTail()) {
+    waiters_.notify(op.clientId, op.seq, rep);
+  } else {
+    pending_[op.opIndex] = op;
+    outQueue_.push_back(op);
+    outCv_.notify_one();
+  }
 }
 
 void ChainNode::recover() {
@@ -76,17 +100,37 @@ ClientResp ChainNode::onClient(const ClientReq& req) {
 
   Op op = in;
   op.opIndex = lastApplied_ + 1;
-  Reply rep = kv_.apply(op);
-  storage_.append(op);
-  storage_.sync();
-  dedup_.record(op.clientId, op.seq, rep);
-  lastApplied_ = op.opIndex;
-  if (isTail()) waiters_.notify(op.clientId, op.seq, rep);
+  Reply rep = applyOp(op);
+  passOn(op, rep);
 
   LOG("%s key=%s idx=%llu client=%llu seq=%llu -> ACCEPTED (%s)", opName(op.type), op.key.c_str(),
       (unsigned long long)op.opIndex, (unsigned long long)op.clientId, (unsigned long long)op.seq,
       statusName(rep.status));
   resp.reply.status = Status::ACCEPTED;
+  return resp;
+}
+
+ForwardResp ChainNode::onForward(const ForwardReq& req) {
+  ForwardResp resp;
+  const Op& op = req.op;
+  std::lock_guard<std::mutex> g(mu_);
+  if (req.viewNum != view_.num) {
+    resp.status = Status::ERR_STALE_VIEW;
+    return resp;
+  }
+  if (op.opIndex <= lastApplied_) {
+    resp.status = Status::OK;
+    return resp;
+  }
+  if (op.opIndex != lastApplied_ + 1) {
+    resp.status = Status::ERR_RETRY;
+    return resp;
+  }
+  Reply rep = applyOp(op);
+  passOn(op, rep);
+  LOG("FWD %s key=%s idx=%llu -> applied (%s)", opName(op.type), op.key.c_str(), (unsigned long long)op.opIndex,
+      statusName(rep.status));
+  resp.status = Status::OK;
   return resp;
 }
 
@@ -119,7 +163,44 @@ DumpResp ChainNode::onDump(const DumpReq&) {
   out.lastApplied = lastApplied_;
   out.stateHash = kv_.stateHash();
   out.numKeys = kv_.size();
+  out.logHash = logHash_;
+  out.pendingCount = pending_.size();
   return out;
+}
+
+void ChainNode::forwardLoop(const std::atomic<bool>& stop) {
+  while (!stop) {
+    Op op;
+    NodeAddr succ;
+    uint64_t viewNum;
+    {
+      std::unique_lock<std::mutex> lk(mu_);
+      outCv_.wait_for(lk, std::chrono::milliseconds(100), [&] { return !outQueue_.empty() || stop; });
+      if (stop) break;
+      if (outQueue_.empty()) continue;
+      int s = view_.successorOf(id_);
+      if (s < 0) {
+        outQueue_.clear();
+        continue;
+      }
+      op = outQueue_.front();
+      succ = cfg_.node(s).addr;
+      viewNum = view_.num;
+    }
+
+    ForwardReq req;
+    req.viewNum = viewNum;
+    req.op = op;
+    ForwardResp resp;
+    bool ok = rpc_.call(succ, req, resp, cfg_.rpcTimeoutMs()) && resp.status == Status::OK;
+
+    if (ok) {
+      std::lock_guard<std::mutex> g(mu_);
+      if (!outQueue_.empty() && outQueue_.front().opIndex == op.opIndex) outQueue_.pop_front();
+    } else {
+      std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+  }
 }
 
 void ChainNode::pingLoop(const std::atomic<bool>& stop) {
@@ -169,13 +250,17 @@ void ChainNode::run(const std::atomic<bool>& stop) {
   });
   srv_->handle<ClientReq, ClientResp>([this](const ClientReq& r) { return onClient(r); });
   srv_->handle<WaitCommitReq, WaitCommitResp>([this](const WaitCommitReq& r) { return onWaitCommit(r); });
+  srv_->handle<ForwardReq, ForwardResp>([this](const ForwardReq& r) { return onForward(r); });
   srv_->handle<DumpReq, DumpResp>([this](const DumpReq& r) { return onDump(r); });
 
   srv_->start();
   LOG("server %d (shard %d) listening on port %u", id_, shard_, (unsigned)srv_->port());
 
   std::thread pinger([this, &stop] { pingLoop(stop); });
+  std::thread forwarder([this, &stop] { forwardLoop(stop); });
   while (!stop) std::this_thread::sleep_for(std::chrono::milliseconds(200));
+  outCv_.notify_all();
+  forwarder.join();
   pinger.join();
   srv_->stop();
   LOG("shutting down");

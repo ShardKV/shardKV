@@ -1,6 +1,8 @@
 #pragma once
 #include <atomic>
+#include <condition_variable>
 #include <cstdint>
+#include <deque>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -23,11 +25,15 @@ class ChainNode {
  private:
   ClientResp onClient(const ClientReq& req);
   WaitCommitResp onWaitCommit(const WaitCommitReq& req);
+  ForwardResp onForward(const ForwardReq& req);
   DumpResp onDump(const DumpReq& req);
 
+  Reply applyOp(const Op& op);        
+  void passOn(const Op& op, const Reply& rep);    
   void recover();
   void pingLoop(const std::atomic<bool>& stop);
-  void installView(const View& v);  // caller holds mu_
+  void forwardLoop(const std::atomic<bool>& stop);
+  void installView(const View& v);   
   bool isHead() const { return view_.head() == id_; }
   bool isTail() const { return view_.tail() == id_; }
 
@@ -41,7 +47,10 @@ class ChainNode {
   CommitWaiters waiters_;
   View view_;
   uint64_t lastApplied_ = 0;
+  uint64_t logHash_ = 0;
   std::map<uint64_t, Op> pending_;
+  std::deque<Op> outQueue_;
+  std::condition_variable outCv_;
   RpcClient rpc_;
   std::unique_ptr<RpcServer> srv_;
 };

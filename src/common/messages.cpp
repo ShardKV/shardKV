@@ -153,11 +153,11 @@ void ControlResp::encode(Writer& w) const { w.u8(static_cast<uint8_t>(status)); 
 ControlResp ControlResp::decode(Reader& r) { ControlResp m; m.status = static_cast<Status>(r.u8()); return m; }
 
 void DumpResp::encode(Writer& w) const {
-  w.i32(nodeId); w.u64(viewNum); w.u64(lastApplied); w.u64(stateHash); w.u64(numKeys);
+  w.i32(nodeId); w.u64(viewNum); w.u64(lastApplied); w.u64(stateHash); w.u64(numKeys); w.u64(logHash); w.u64(pendingCount);
 }
 DumpResp DumpResp::decode(Reader& r) {
   DumpResp m; m.nodeId = r.i32(); m.viewNum = r.u64(); m.lastApplied = r.u64();
-  m.stateHash = r.u64(); m.numKeys = r.u64();
+  m.stateHash = r.u64(); m.numKeys = r.u64(); m.logHash = r.u64(); m.pendingCount = r.u64();
   return m;
 }
 
