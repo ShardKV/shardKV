@@ -27,6 +27,7 @@ LIB_SRCS := \
   src/transport/rpc_server.cpp \
   src/coordinator/coordinator.cpp \
   src/kv/kvstore.cpp \
+  src/server/chain_node.cpp \
   src/kv/dedup.cpp \
   src/client/kvclient_stub.cpp \
   src/server/commit_waiters_stub.cpp
