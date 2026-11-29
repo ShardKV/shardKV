@@ -115,9 +115,9 @@ TEST(msg_control_dump) {
   auto q2 = roundTrip(q);
   CHECK(q2.action == ControlAction::DELAY); CHECK_EQ(q2.peerId, 2); CHECK_EQ(q2.value, 250u);
   roundTrip(DumpReq{});
-  DumpResp d; d.nodeId = 1; d.viewNum = 2; d.lastApplied = 3; d.stateHash = 0xABCDEF; d.numKeys = 10;
+  DumpResp d; d.nodeId = 1; d.viewNum = 2; d.lastApplied = 3; d.stateHash = 0xABCDEF; d.numKeys = 10; d.logHash = 77; d.pendingCount = 3;
   auto d2 = roundTrip(d);
-  CHECK_EQ(d2.stateHash, 0xABCDEFu); CHECK_EQ(d2.numKeys, 10u);
+  CHECK_EQ(d2.stateHash, 0xABCDEFu); CHECK_EQ(d2.numKeys, 10u); CHECK_EQ(d2.logHash, 77u); CHECK_EQ(d2.pendingCount, 3u);
 }
 
 TEST(msg_wrong_type_throws) {

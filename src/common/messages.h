@@ -191,6 +191,8 @@ struct DumpResp {
   uint64_t lastApplied = 0;
   uint64_t stateHash = 0;
   uint64_t numKeys = 0;
+  uint64_t logHash = 0;
+  uint64_t pendingCount = 0;
   void encode(Writer& w) const;
   static DumpResp decode(Reader& r);
 };

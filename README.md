@@ -81,7 +81,7 @@ Message types are listed in `src/common/codec.h`, fields in `src/common/messages
    so ops leave in `opIndex` order.
 3. **Operation indexes** start at 1 and are assigned only by the head.
 4. **Ordering:** a node applies forwarded ops strictly in `opIndex` order;
-   early ones are buffered, already-applied ones are ignored (makes resends safe).
+   early ones are rejected and the sender resends in order, already-applied ones are acknowledged as OK (makes resends safe).
 5. **Locks:** never hold a lock while making a network call.
 6. **Timeouts:** RPC 500 ms, heartbeat every 100 ms, failure suspected after 1 s
    (all configurable with `option` lines in cluster.conf).
