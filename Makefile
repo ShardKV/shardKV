@@ -25,6 +25,7 @@ LIB_SRCS := \
   src/transport/fault.cpp \
   src/transport/rpc_client.cpp \
   src/transport/rpc_server.cpp \
+  src/coordinator/coordinator.cpp \
   src/kv/kvstore.cpp \
   src/kv/dedup.cpp \
   src/client/kvclient_stub.cpp \
