@@ -25,16 +25,19 @@ LIB_SRCS := \
   src/transport/fault.cpp \
   src/transport/rpc_client.cpp \
   src/transport/rpc_server.cpp \
-  src/kv/kv_stubs.cpp \
-  src/client/kvclient_stub.cpp \
-  src/server/commit_waiters_stub.cpp
+  src/coordinator/coordinator.cpp \
+  src/kv/kvstore.cpp \
+  src/server/chain_node.cpp \
+  src/kv/dedup.cpp \
+  src/client/kvclient.cpp \
+  src/server/commit_waiters.cpp
 
 TEST_SRCS := $(wildcard tests/test_*.cpp)
 
 LIB_OBJS  := $(LIB_SRCS:%.cpp=$(BUILD)/%.o)
 TEST_OBJS := $(TEST_SRCS:%.cpp=$(BUILD)/%.o)
 
-BINS := $(BUILD)/server $(BUILD)/coordinator $(BUILD)/echo_client $(BUILD)/unit_tests
+BINS := $(BUILD)/server $(BUILD)/coordinator $(BUILD)/echo_client $(BUILD)/unit_tests $(BUILD)/kvcli $(BUILD)/t1_check
 
 .PHONY: all debug tsan test clean
 all: $(BINS)
@@ -48,7 +51,7 @@ tsan:
 	$(MAKE) BUILD=build-tsan OPT="-O1 -g" SAN="-fsanitize=thread" all
 
 $(BUILD)/libshardkv.a: $(LIB_OBJS)
-	ar rcs $@ $^
+	rm -f $@ && ar rcs $@ $^
 
 $(BUILD)/server: $(BUILD)/src/server/main.o $(BUILD)/libshardkv.a
 	$(CXX) -o $@ $^ $(LDFLAGS)
@@ -73,3 +76,9 @@ clean:
 	rm -rf build build-debug build-tsan
 
 -include $(LIB_OBJS:.o=.d) $(TEST_OBJS:.o=.d)
+
+$(BUILD)/kvcli: $(BUILD)/tools/kvcli.o $(BUILD)/libshardkv.a
+	$(CXX) -o $@ $^ $(LDFLAGS)
+
+$(BUILD)/t1_check: $(BUILD)/tools/t1_check.o $(BUILD)/libshardkv.a
+	$(CXX) -o $@ $^ $(LDFLAGS)

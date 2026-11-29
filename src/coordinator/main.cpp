@@ -1,18 +1,27 @@
 #include <atomic>
 #include <csignal>
 #include <iostream>
+#include <string>
 #include <thread>
+#include <vector>
 
 #include "common/args.h"
 #include "common/config.h"
 #include "common/log.h"
 #include "common/messages.h"
+#include "coordinator/coordinator.h"
 #include "transport/rpc_server.h"
 
 using namespace shardkv;
 
 static std::atomic<bool> g_stop{false};
 static void onSignal(int) { g_stop = true; }
+
+static std::string joinIds(const std::vector<int>& ids) {
+  std::string s;
+  for (int id : ids) s += std::to_string(id) + " ";
+  return s.empty() ? "none" : s;
+}
 
 int main(int argc, char** argv) {
   try {
@@ -21,13 +30,18 @@ int main(int argc, char** argv) {
     const NodeAddr& me = cfg.coordinator();
     logInit(me.id, "COORD", args.str("log"));
 
+    Coordinator coord(cfg, nowMs());
     RpcServer srv(me.port, cfg.serverThreads());
+
     srv.handle<EchoReq, EchoResp>([&me](const EchoReq& r) {
       EchoResp out;
       out.nodeId = me.id;
       out.text = r.text;
       return out;
     });
+    srv.handle<PingReq, PingResp>([&coord](const PingReq& r) { return coord.onPing(r, nowMs()); });
+    srv.handle<QueryReq, QueryResp>([&coord](const QueryReq& r) { return coord.onQuery(r); });
+    srv.handle<ReconfigReq, ReconfigResp>([&coord](const ReconfigReq& r) { return coord.onReconfig(r); });
 
     std::signal(SIGINT, onSignal);
     std::signal(SIGTERM, onSignal);
@@ -38,7 +52,21 @@ int main(int argc, char** argv) {
       for (int n : cfg.initialChain(s)) chain += std::to_string(n) + " ";
       LOG("shard %d initial chain (head..tail): %s", s, chain.c_str());
     }
+
+    std::thread watcher([&coord] {
+      std::vector<int> last;
+      while (!g_stop) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));
+        std::vector<int> now = coord.suspected(nowMs());
+        if (now != last) {
+          LOG("suspected nodes: %s", joinIds(now).c_str());
+          last = now;
+        }
+      }
+    });
+
     while (!g_stop) std::this_thread::sleep_for(std::chrono::milliseconds(200));
+    watcher.join();
     srv.stop();
   } catch (const std::exception& e) {
     std::cerr << "coordinator: " << e.what() << "\n";
