@@ -41,9 +41,26 @@ QueryResp Coordinator::onQuery(const QueryReq& req) const {
 ReconfigResp Coordinator::onReconfig(const ReconfigReq& req) {
   std::lock_guard<std::mutex> g(mu_);
   ReconfigResp resp;
-  resp.status = Status::ERR_RETRY;
   auto it = views_.find(req.shard);
-  if (it != views_.end()) resp.view = it->second;
+  if (it == views_.end()) {
+    resp.status = Status::ERR_BAD_REQUEST;
+    return resp;
+  }
+  View& v = it->second;
+  resp.view = v;
+  if (req.kind == ReconfigKind::JOIN) {
+    resp.status = Status::ERR_RETRY;
+    return resp;
+  }
+  int pos = v.indexOf(req.nodeId);
+  if (pos < 0 || v.chain.size() <= 1) {
+    resp.status = Status::ERR_BAD_REQUEST;
+    return resp;
+  }
+  v.chain.erase(v.chain.begin() + pos);
+  v.num++;
+  resp.status = Status::OK;
+  resp.view = v;
   return resp;
 }
 
