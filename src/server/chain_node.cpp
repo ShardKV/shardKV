@@ -87,6 +87,8 @@ void ChainNode::installView(const View& v) {
   int newPred = view_.predecessorOf(id_);
   logSetRole(roleOf(view_, id_));
   LOG("installed view %llu chain (head..tail): %s", (unsigned long long)view_.num, chainStr(view_).c_str());
+  outCv_.notify_all();
+  ackCv_.notify_all();
 
   if (view_.indexOf(id_) < 0) {
     LOG("not in the chain any more");
@@ -94,7 +96,7 @@ void ChainNode::installView(const View& v) {
     outQueue_.clear();
     return;
   }
-  if (wasTail && !isTail()) waiters_.failAll();
+  if (wasTail) waiters_.failAll();
   if (!wasHead && isHead()) LOG("became head, next index %llu", (unsigned long long)(lastApplied_ + 1));
 
   if (!wasTail && isTail()) {
@@ -261,13 +263,16 @@ void ChainNode::forwardLoop(const std::atomic<bool>& stop) {
     req.viewNum = viewNum;
     req.op = op;
     ForwardResp resp;
-    bool ok = rpc_.call(succ, req, resp, cfg_.rpcTimeoutMs()) && resp.status == Status::OK;
+    bool sent = rpc_.call(succ, req, resp, cfg_.rpcTimeoutMs());
+    bool ok = sent && resp.status == Status::OK;
+    int waitMs = sent ? 5 : 50;
 
     if (ok) {
       std::lock_guard<std::mutex> g(mu_);
       if (!outQueue_.empty() && outQueue_.front().opIndex == op.opIndex) outQueue_.pop_front();
     } else {
-      std::this_thread::sleep_for(std::chrono::milliseconds(50));
+      std::unique_lock<std::mutex> lk(mu_);
+      outCv_.wait_for(lk, std::chrono::milliseconds(waitMs), [&] { return view_.num != viewNum || stop; });
     }
   }
 }
@@ -296,13 +301,16 @@ void ChainNode::ackLoop(const std::atomic<bool>& stop) {
     req.viewNum = viewNum;
     req.opIndex = n;
     AckResp resp;
-    bool ok = rpc_.call(pred, req, resp, cfg_.rpcTimeoutMs()) && resp.status == Status::OK;
+    bool sent = rpc_.call(pred, req, resp, cfg_.rpcTimeoutMs());
+    bool ok = sent && resp.status == Status::OK;
+    int waitMs = sent ? 5 : 50;
 
     if (ok) {
       std::lock_guard<std::mutex> g(mu_);
       if (n > ackSent_) ackSent_ = n;
     } else {
-      std::this_thread::sleep_for(std::chrono::milliseconds(50));
+      std::unique_lock<std::mutex> lk(mu_);
+      ackCv_.wait_for(lk, std::chrono::milliseconds(waitMs), [&] { return view_.num != viewNum || stop; });
     }
   }
 }

@@ -54,7 +54,8 @@ int main(int argc, char** argv) {
       nv.view = resp.view;
       for (int id : resp.view.chain) nv.addrs.push_back(cfg.node(id).addr);
       RpcClient rpc;
-      for (int id : resp.view.chain) {
+      for (auto it = resp.view.chain.rbegin(); it != resp.view.chain.rend(); ++it) {
+        int id = *it;
         NewViewResp nr;
         if (!rpc.call(cfg.node(id).addr, nv, nr, cfg.rpcTimeoutMs()))
           LOG("new view push to node %d failed (it will get the view from its next ping)", id);
