@@ -27,6 +27,7 @@ class ChainNode {
   WaitCommitResp onWaitCommit(const WaitCommitReq& req);
   ForwardResp onForward(const ForwardReq& req);
   AckResp onAck(const AckReq& req);
+  NewViewResp onNewView(const NewViewReq& req);
   DumpResp onDump(const DumpReq& req);
 
   Reply applyOp(const Op& op);                  
