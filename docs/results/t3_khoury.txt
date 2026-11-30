@@ -1,0 +1,489 @@
+run 1 (head = node 1):
+  fail 1: OK, shard 0 view 2 chain (head..tail): 2 3 
+  ops=121890 errors=0 throughput=6094 ops/s p50=1112 us p99=2971 us
+    node 2 shard 0  view=2 lastApplied=60988 state=2c6b8c53c5ac7db6 log=247f8b71d51d0a65 keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=60988 state=2c6b8c53c5ac7db6 log=247f8b71d51d0a65 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 2 3 )
+  rows=121890 keys=1000 acked_writes=60988 clients=8 client_gap_ms_mean=325.4 client_gap_ms_max=327.0
+  T3 PASS
+run 2 (head = node 1):
+  fail 1: OK, shard 0 view 2 chain (head..tail): 2 3 
+  ops=124267 errors=0 throughput=6213 ops/s p50=837 us p99=2982 us
+    node 2 shard 0  view=2 lastApplied=62141 state=3accbf0914d14406 log=d7ff58b3f464b4d2 keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=62141 state=3accbf0914d14406 log=d7ff58b3f464b4d2 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 2 3 )
+  rows=124267 keys=1000 acked_writes=62141 clients=8 client_gap_ms_mean=301.0 client_gap_ms_max=320.4
+  T3 PASS
+run 3 (head = node 1):
+  fail 1: OK, shard 0 view 2 chain (head..tail): 2 3 
+  ops=128071 errors=0 throughput=6403 ops/s p50=770 us p99=2952 us
+    node 2 shard 0  view=2 lastApplied=63902 state=274ce32c61d67fc3 log=be1c80dbb4f05315 keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=63902 state=274ce32c61d67fc3 log=be1c80dbb4f05315 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 2 3 )
+  rows=128071 keys=1000 acked_writes=63902 clients=8 client_gap_ms_mean=241.6 client_gap_ms_max=332.8
+  T3 PASS
+run 4 (head = node 1):
+  fail 1: OK, shard 0 view 2 chain (head..tail): 2 3 
+  ops=127023 errors=0 throughput=6350 ops/s p50=643 us p99=2993 us
+    node 2 shard 0  view=2 lastApplied=63370 state=ad40c72227fb1349 log=379eb93cd174869d keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=63370 state=ad40c72227fb1349 log=379eb93cd174869d keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 2 3 )
+  rows=127023 keys=1000 acked_writes=63370 clients=8 client_gap_ms_mean=284.0 client_gap_ms_max=320.7
+  T3 PASS
+run 5 (head = node 1):
+  fail 1: OK, shard 0 view 2 chain (head..tail): 2 3 
+  ops=126418 errors=0 throughput=6320 ops/s p50=644 us p99=2961 us
+    node 2 shard 0  view=2 lastApplied=62875 state=244888fe082357c8 log=bd31f40cca9f6cba keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=62875 state=244888fe082357c8 log=bd31f40cca9f6cba keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 2 3 )
+  rows=126418 keys=1000 acked_writes=62875 clients=8 client_gap_ms_mean=283.8 client_gap_ms_max=320.9
+  T3 PASS
+run 6 (head = node 1):
+  fail 1: OK, shard 0 view 2 chain (head..tail): 2 3 
+  ops=130667 errors=0 throughput=6533 ops/s p50=1115 us p99=3033 us
+    node 2 shard 0  view=2 lastApplied=65558 state=0b0fc4cc46d328d8 log=16d3818d8bcc7f50 keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=65558 state=0b0fc4cc46d328d8 log=16d3818d8bcc7f50 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 2 3 )
+  rows=130667 keys=1000 acked_writes=65558 clients=8 client_gap_ms_mean=230.5 client_gap_ms_max=320.8
+  T3 PASS
+run 7 (head = node 1):
+  fail 1: OK, shard 0 view 2 chain (head..tail): 2 3 
+  ops=126398 errors=0 throughput=6319 ops/s p50=594 us p99=2973 us
+    node 2 shard 0  view=2 lastApplied=62812 state=eafb375c82f3fae7 log=7eea4860ebe2651b keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=62812 state=eafb375c82f3fae7 log=7eea4860ebe2651b keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 2 3 )
+  rows=126398 keys=1000 acked_writes=62812 clients=8 client_gap_ms_mean=284.4 client_gap_ms_max=321.5
+  T3 PASS
+run 8 (head = node 1):
+  fail 1: OK, shard 0 view 2 chain (head..tail): 2 3 
+  ops=130936 errors=0 throughput=6546 ops/s p50=582 us p99=2939 us
+    node 2 shard 0  view=2 lastApplied=65090 state=3cc813e81c800fcd log=e81f913c53babdbe keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=65090 state=3cc813e81c800fcd log=e81f913c53babdbe keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 2 3 )
+  rows=130936 keys=1000 acked_writes=65090 clients=8 client_gap_ms_mean=305.6 client_gap_ms_max=321.1
+  T3 PASS
+run 9 (head = node 1):
+  fail 1: OK, shard 0 view 2 chain (head..tail): 2 3 
+  ops=128183 errors=0 throughput=6409 ops/s p50=985 us p99=2974 us
+    node 2 shard 0  view=2 lastApplied=64340 state=a245bccbf7814f7f log=2b28fb335a178b46 keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=64340 state=a245bccbf7814f7f log=2b28fb335a178b46 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 2 3 )
+  rows=128183 keys=1000 acked_writes=64340 clients=8 client_gap_ms_mean=268.0 client_gap_ms_max=322.0
+  T3 PASS
+run 10 (head = node 1):
+  fail 1: OK, shard 0 view 2 chain (head..tail): 2 3 
+  ops=121949 errors=0 throughput=6097 ops/s p50=865 us p99=3035 us
+    node 2 shard 0  view=2 lastApplied=60879 state=b078cd5088b24a98 log=bbbf3a422b869b22 keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=60879 state=b078cd5088b24a98 log=bbbf3a422b869b22 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 2 3 )
+  rows=121949 keys=1000 acked_writes=60879 clients=8 client_gap_ms_mean=213.3 client_gap_ms_max=321.6
+  T3 PASS
+run 11 (head = node 1):
+  fail 1: OK, shard 0 view 2 chain (head..tail): 2 3 
+  ops=122916 errors=0 throughput=6145 ops/s p50=679 us p99=2978 us
+    node 2 shard 0  view=2 lastApplied=61234 state=9cdd36779f0cb5c6 log=d5f259157db808eb keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=61234 state=9cdd36779f0cb5c6 log=d5f259157db808eb keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 2 3 )
+  rows=122916 keys=1000 acked_writes=61234 clients=8 client_gap_ms_mean=300.9 client_gap_ms_max=319.8
+  T3 PASS
+run 12 (head = node 1):
+  fail 1: OK, shard 0 view 2 chain (head..tail): 2 3 
+  ops=123833 errors=0 throughput=6191 ops/s p50=720 us p99=2970 us
+    node 2 shard 0  view=2 lastApplied=61827 state=d0cba823b4f87e46 log=1d93a6477b2cf729 keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=61827 state=d0cba823b4f87e46 log=1d93a6477b2cf729 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 2 3 )
+  rows=123833 keys=1000 acked_writes=61827 clients=8 client_gap_ms_mean=283.5 client_gap_ms_max=321.8
+  T3 PASS
+run 13 (head = node 1):
+  fail 1: OK, shard 0 view 2 chain (head..tail): 2 3 
+  ops=139071 errors=0 throughput=6953 ops/s p50=662 us p99=2778 us
+    node 2 shard 0  view=2 lastApplied=69410 state=f0c48ff2709f763d log=34c5dcc4284575c6 keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=69410 state=f0c48ff2709f763d log=34c5dcc4284575c6 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 2 3 )
+  rows=139071 keys=1000 acked_writes=69410 clients=8 client_gap_ms_mean=231.8 client_gap_ms_max=320.7
+  T3 PASS
+run 14 (head = node 1):
+  fail 1: OK, shard 0 view 2 chain (head..tail): 2 3 
+  ops=132572 errors=0 throughput=6628 ops/s p50=1008 us p99=2995 us
+    node 2 shard 0  view=2 lastApplied=66562 state=02592273e32f4eb6 log=2cb8deb7d5e30f1c keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=66562 state=02592273e32f4eb6 log=2cb8deb7d5e30f1c keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 2 3 )
+  rows=132572 keys=1000 acked_writes=66562 clients=8 client_gap_ms_mean=251.2 client_gap_ms_max=322.4
+  T3 PASS
+run 15 (head = node 1):
+  fail 1: OK, shard 0 view 2 chain (head..tail): 2 3 
+  ops=135792 errors=0 throughput=6789 ops/s p50=825 us p99=2805 us
+    node 2 shard 0  view=2 lastApplied=67855 state=fff6aab33a0555fc log=ea87ca6898f631f1 keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=67855 state=fff6aab33a0555fc log=ea87ca6898f631f1 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 2 3 )
+  rows=135792 keys=1000 acked_writes=67855 clients=8 client_gap_ms_mean=229.0 client_gap_ms_max=321.7
+  T3 PASS
+run 16 (head = node 1):
+  fail 1: OK, shard 0 view 2 chain (head..tail): 2 3 
+  ops=123620 errors=0 throughput=6180 ops/s p50=1216 us p99=3040 us
+    node 2 shard 0  view=2 lastApplied=62092 state=882c33a623139e0a log=59c27e105dcd1ebd keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=62092 state=882c33a623139e0a log=59c27e105dcd1ebd keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 2 3 )
+  rows=123620 keys=1000 acked_writes=62092 clients=8 client_gap_ms_mean=188.4 client_gap_ms_max=323.8
+  T3 PASS
+run 17 (head = node 1):
+  fail 1: OK, shard 0 view 2 chain (head..tail): 2 3 
+  ops=131489 errors=0 throughput=6574 ops/s p50=692 us p99=2950 us
+    node 2 shard 0  view=2 lastApplied=65726 state=b64a096480149841 log=7ff0df1cd9391045 keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=65726 state=b64a096480149841 log=7ff0df1cd9391045 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 2 3 )
+  rows=131489 keys=1000 acked_writes=65726 clients=8 client_gap_ms_mean=283.9 client_gap_ms_max=321.8
+  T3 PASS
+run 18 (head = node 1):
+  fail 1: OK, shard 0 view 2 chain (head..tail): 2 3 
+  ops=121458 errors=0 throughput=6072 ops/s p50=1069 us p99=3006 us
+    node 2 shard 0  view=2 lastApplied=60811 state=4ff336facd3a12d0 log=6fcd19338be4217e keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=60811 state=4ff336facd3a12d0 log=6fcd19338be4217e keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 2 3 )
+  rows=121458 keys=1000 acked_writes=60811 clients=8 client_gap_ms_mean=231.1 client_gap_ms_max=321.6
+  T3 PASS
+run 19 (head = node 1):
+  fail 1: OK, shard 0 view 2 chain (head..tail): 2 3 
+  ops=126537 errors=0 throughput=6326 ops/s p50=859 us p99=2973 us
+    node 2 shard 0  view=2 lastApplied=63447 state=3c9bd646d87a069e log=1dc909ecaa0b78fb keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=63447 state=3c9bd646d87a069e log=1dc909ecaa0b78fb keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 2 3 )
+  rows=126537 keys=1000 acked_writes=63447 clients=8 client_gap_ms_mean=247.7 client_gap_ms_max=320.7
+  T3 PASS
+run 20 (head = node 1):
+  fail 1: OK, shard 0 view 2 chain (head..tail): 2 3 
+  ops=128975 errors=0 throughput=6448 ops/s p50=1080 us p99=2995 us
+    node 2 shard 0  view=2 lastApplied=64822 state=84946a51dd9cb2da log=30c49906a4033693 keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=64822 state=84946a51dd9cb2da log=30c49906a4033693 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 2 3 )
+  rows=128975 keys=1000 acked_writes=64822 clients=8 client_gap_ms_mean=230.5 client_gap_ms_max=320.5
+  T3 PASS
+T3 head: 20/20 runs passed
+worst client gap per run (ms): mean 322.2 max 332.8
+average client gap per run (ms): mean 260.8 max 325.4
+run 1 (middle = node 2):
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  ops=124419 errors=0 throughput=6220 ops/s p50=697 us p99=3002 us
+    node 1 shard 0  view=2 lastApplied=61913 state=b69c180a8a89065e log=aaf9cac5402e3bd0 keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=61913 state=b69c180a8a89065e log=aaf9cac5402e3bd0 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 3 )
+  rows=124419 keys=1000 acked_writes=61913 clients=8 client_gap_ms_mean=179.0 client_gap_ms_max=179.8
+  T3 PASS
+run 2 (middle = node 2):
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  ops=127297 errors=0 throughput=6364 ops/s p50=702 us p99=2963 us
+    node 1 shard 0  view=2 lastApplied=63418 state=1a5c8e28b1608e68 log=681fc607e94ec129 keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=63418 state=1a5c8e28b1608e68 log=681fc607e94ec129 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 3 )
+  rows=127297 keys=1000 acked_writes=63418 clients=8 client_gap_ms_mean=174.2 client_gap_ms_max=175.3
+  T3 PASS
+run 3 (middle = node 2):
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  ops=121143 errors=0 throughput=6056 ops/s p50=1257 us p99=3042 us
+    node 1 shard 0  view=2 lastApplied=60762 state=81e651a1a797d3ef log=192a17f658cf551f keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=60762 state=81e651a1a797d3ef log=192a17f658cf551f keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 3 )
+  rows=121143 keys=1000 acked_writes=60762 clients=8 client_gap_ms_mean=174.0 client_gap_ms_max=174.9
+  T3 PASS
+run 4 (middle = node 2):
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  ops=125896 errors=0 throughput=6294 ops/s p50=1011 us p99=2977 us
+    node 1 shard 0  view=2 lastApplied=62922 state=d3b2339d820a681b log=acdc3d7237b1da38 keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=62922 state=d3b2339d820a681b log=acdc3d7237b1da38 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 3 )
+  rows=125896 keys=1000 acked_writes=62922 clients=8 client_gap_ms_mean=172.4 client_gap_ms_max=173.4
+  T3 PASS
+run 5 (middle = node 2):
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  ops=122515 errors=0 throughput=6125 ops/s p50=945 us p99=3057 us
+    node 1 shard 0  view=2 lastApplied=61214 state=b031268e8ed037d9 log=bdf9cc1413e87b12 keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=61214 state=b031268e8ed037d9 log=bdf9cc1413e87b12 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 3 )
+  rows=122515 keys=1000 acked_writes=61214 clients=8 client_gap_ms_mean=174.7 client_gap_ms_max=176.0
+  T3 PASS
+run 6 (middle = node 2):
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  ops=116683 errors=0 throughput=5834 ops/s p50=1229 us p99=3095 us
+    node 1 shard 0  view=2 lastApplied=58415 state=e5e0d1c9d474c21b log=e5c06f41f548b8ce keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=58415 state=e5e0d1c9d474c21b log=e5c06f41f548b8ce keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 3 )
+  rows=116683 keys=1000 acked_writes=58415 clients=8 client_gap_ms_mean=169.4 client_gap_ms_max=170.5
+  T3 PASS
+run 7 (middle = node 2):
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  ops=123253 errors=0 throughput=6162 ops/s p50=1257 us p99=3018 us
+    node 1 shard 0  view=2 lastApplied=61886 state=a5992356df3f23d9 log=483fd3449bd18e24 keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=61886 state=a5992356df3f23d9 log=483fd3449bd18e24 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 3 )
+  rows=123253 keys=1000 acked_writes=61886 clients=8 client_gap_ms_mean=171.6 client_gap_ms_max=173.1
+  T3 PASS
+run 8 (middle = node 2):
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  ops=126802 errors=0 throughput=6339 ops/s p50=814 us p99=2912 us
+    node 1 shard 0  view=2 lastApplied=63246 state=5e77e29e269ee476 log=9f81dd44189079d4 keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=63246 state=5e77e29e269ee476 log=9f81dd44189079d4 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 3 )
+  rows=126802 keys=1000 acked_writes=63246 clients=8 client_gap_ms_mean=169.2 client_gap_ms_max=170.6
+  T3 PASS
+run 9 (middle = node 2):
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  ops=125674 errors=0 throughput=6283 ops/s p50=1026 us p99=3053 us
+    node 1 shard 0  view=2 lastApplied=62864 state=564c86ffa3ffd5d4 log=b277dd109798b925 keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=62864 state=564c86ffa3ffd5d4 log=b277dd109798b925 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 3 )
+  rows=125674 keys=1000 acked_writes=62864 clients=8 client_gap_ms_mean=172.9 client_gap_ms_max=174.3
+  T3 PASS
+run 10 (middle = node 2):
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  ops=122605 errors=0 throughput=6130 ops/s p50=1168 us p99=2987 us
+    node 1 shard 0  view=2 lastApplied=61455 state=ba82ba11f3b509b0 log=8e52aa54ac1f5f1b keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=61455 state=ba82ba11f3b509b0 log=8e52aa54ac1f5f1b keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 3 )
+  rows=122605 keys=1000 acked_writes=61455 clients=8 client_gap_ms_mean=171.8 client_gap_ms_max=173.1
+  T3 PASS
+run 11 (middle = node 2):
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  ops=125778 errors=0 throughput=6288 ops/s p50=721 us p99=2932 us
+    node 1 shard 0  view=2 lastApplied=62613 state=137818061f02adc9 log=f076a9ee280f2c6a keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=62613 state=137818061f02adc9 log=f076a9ee280f2c6a keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 3 )
+  rows=125778 keys=1000 acked_writes=62613 clients=8 client_gap_ms_mean=175.8 client_gap_ms_max=177.1
+  T3 PASS
+run 12 (middle = node 2):
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  ops=124579 errors=0 throughput=6228 ops/s p50=1228 us p99=2995 us
+    node 1 shard 0  view=2 lastApplied=62445 state=38ac22de78467432 log=0bf1b3e34eea7a12 keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=62445 state=38ac22de78467432 log=0bf1b3e34eea7a12 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 3 )
+  rows=124579 keys=1000 acked_writes=62445 clients=8 client_gap_ms_mean=172.5 client_gap_ms_max=173.8
+  T3 PASS
+run 13 (middle = node 2):
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  ops=122807 errors=0 throughput=6140 ops/s p50=916 us p99=3009 us
+    node 1 shard 0  view=2 lastApplied=61365 state=0056ec1b3605217d log=1ad64f383cd1db2d keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=61365 state=0056ec1b3605217d log=1ad64f383cd1db2d keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 3 )
+  rows=122807 keys=1000 acked_writes=61365 clients=8 client_gap_ms_mean=172.0 client_gap_ms_max=172.8
+  T3 PASS
+run 14 (middle = node 2):
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  ops=131664 errors=0 throughput=6583 ops/s p50=710 us p99=2900 us
+    node 1 shard 0  view=2 lastApplied=65576 state=79d3f2ee3917f98c log=118c434d2193d6a7 keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=65576 state=79d3f2ee3917f98c log=118c434d2193d6a7 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 3 )
+  rows=131664 keys=1000 acked_writes=65576 clients=8 client_gap_ms_mean=173.7 client_gap_ms_max=175.5
+  T3 PASS
+run 15 (middle = node 2):
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  ops=125098 errors=0 throughput=6254 ops/s p50=772 us p99=2992 us
+    node 1 shard 0  view=2 lastApplied=62351 state=66c863957ab5f9d5 log=84527a33d219d7ea keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=62351 state=66c863957ab5f9d5 log=84527a33d219d7ea keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 3 )
+  rows=125098 keys=1000 acked_writes=62351 clients=8 client_gap_ms_mean=172.2 client_gap_ms_max=173.6
+  T3 PASS
+run 16 (middle = node 2):
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  ops=125887 errors=0 throughput=6294 ops/s p50=799 us p99=2981 us
+    node 1 shard 0  view=2 lastApplied=62766 state=837a7b6949294752 log=09cdf2966425a2eb keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=62766 state=837a7b6949294752 log=09cdf2966425a2eb keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 3 )
+  rows=125887 keys=1000 acked_writes=62766 clients=8 client_gap_ms_mean=173.7 client_gap_ms_max=174.6
+  T3 PASS
+run 17 (middle = node 2):
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  ops=124473 errors=0 throughput=6223 ops/s p50=1255 us p99=2960 us
+    node 1 shard 0  view=2 lastApplied=62445 state=0c3caabf6e76c251 log=73faf1f33a5f0546 keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=62445 state=0c3caabf6e76c251 log=73faf1f33a5f0546 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 3 )
+  rows=124473 keys=1000 acked_writes=62445 clients=8 client_gap_ms_mean=170.9 client_gap_ms_max=172.1
+  T3 PASS
+run 18 (middle = node 2):
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  ops=124913 errors=0 throughput=6245 ops/s p50=841 us p99=3048 us
+    node 1 shard 0  view=2 lastApplied=62320 state=a95aa97e78148914 log=f9ff705e12ab0c8f keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=62320 state=a95aa97e78148914 log=f9ff705e12ab0c8f keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 3 )
+  rows=124913 keys=1000 acked_writes=62320 clients=8 client_gap_ms_mean=174.6 client_gap_ms_max=176.2
+  T3 PASS
+run 19 (middle = node 2):
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  ops=128487 errors=0 throughput=6424 ops/s p50=668 us p99=3020 us
+    node 1 shard 0  view=2 lastApplied=63949 state=8a90e347d099334b log=3bd33606b43d9b97 keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=63949 state=8a90e347d099334b log=3bd33606b43d9b97 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 3 )
+  rows=128487 keys=1000 acked_writes=63949 clients=8 client_gap_ms_mean=171.8 client_gap_ms_max=172.5
+  T3 PASS
+run 20 (middle = node 2):
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  ops=120217 errors=0 throughput=6010 ops/s p50=1339 us p99=3048 us
+    node 1 shard 0  view=2 lastApplied=60379 state=29bf3b05ff13b934 log=796f52b2ce43a70d keys=1000 pending=0
+    node 3 shard 0  view=2 lastApplied=60379 state=29bf3b05ff13b934 log=796f52b2ce43a70d keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 3 )
+  rows=120217 keys=1000 acked_writes=60379 clients=8 client_gap_ms_mean=177.4 client_gap_ms_max=178.8
+  T3 PASS
+T3 middle: 20/20 runs passed
+worst client gap per run (ms): mean 174.4 max 179.8
+average client gap per run (ms): mean 173.2 max 179.0
+run 1 (tail = node 3):
+  fail 3: OK, shard 0 view 2 chain (head..tail): 1 2 
+  ops=122816 errors=0 throughput=6140 ops/s p50=1032 us p99=3009 us
+    node 1 shard 0  view=2 lastApplied=61358 state=40b64605ab0e5df3 log=08c1e4c954108a4a keys=1000 pending=0
+    node 2 shard 0  view=2 lastApplied=61358 state=40b64605ab0e5df3 log=08c1e4c954108a4a keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 2 )
+  rows=122816 keys=1000 acked_writes=61358 clients=8 client_gap_ms_mean=327.1 client_gap_ms_max=331.2
+  T3 PASS
+run 2 (tail = node 3):
+  fail 3: OK, shard 0 view 2 chain (head..tail): 1 2 
+  ops=130952 errors=0 throughput=6547 ops/s p50=866 us p99=2860 us
+    node 1 shard 0  view=2 lastApplied=65409 state=1d7c88b9f0a0fdb0 log=652d9d1470e5ca05 keys=1000 pending=0
+    node 2 shard 0  view=2 lastApplied=65409 state=1d7c88b9f0a0fdb0 log=652d9d1470e5ca05 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 2 )
+  rows=130952 keys=1000 acked_writes=65409 clients=8 client_gap_ms_mean=159.6 client_gap_ms_max=160.5
+  T3 PASS
+run 3 (tail = node 3):
+  fail 3: OK, shard 0 view 2 chain (head..tail): 1 2 
+  ops=125979 errors=0 throughput=6298 ops/s p50=1220 us p99=2907 us
+    node 1 shard 0  view=2 lastApplied=63139 state=3f94f39815bd7cd2 log=4e901780661a6103 keys=1000 pending=0
+    node 2 shard 0  view=2 lastApplied=63139 state=3f94f39815bd7cd2 log=4e901780661a6103 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 2 )
+  rows=125979 keys=1000 acked_writes=63139 clients=8 client_gap_ms_mean=160.8 client_gap_ms_max=161.8
+  T3 PASS
+run 4 (tail = node 3):
+  fail 3: OK, shard 0 view 2 chain (head..tail): 1 2 
+  ops=118308 errors=0 throughput=5915 ops/s p50=693 us p99=3110 us
+    node 1 shard 0  view=2 lastApplied=58874 state=047806d0500f75d8 log=99c5a5e4c15b7671 keys=1000 pending=0
+    node 2 shard 0  view=2 lastApplied=58874 state=047806d0500f75d8 log=99c5a5e4c15b7671 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 2 )
+  rows=118308 keys=1000 acked_writes=58874 clients=8 client_gap_ms_mean=161.1 client_gap_ms_max=162.3
+  T3 PASS
+run 5 (tail = node 3):
+  fail 3: OK, shard 0 view 2 chain (head..tail): 1 2 
+  ops=119865 errors=0 throughput=5993 ops/s p50=1153 us p99=3060 us
+    node 1 shard 0  view=2 lastApplied=60023 state=af56051616afcc57 log=bdadc748e010c42a keys=1000 pending=0
+    node 2 shard 0  view=2 lastApplied=60023 state=af56051616afcc57 log=bdadc748e010c42a keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 2 )
+  rows=119865 keys=1000 acked_writes=60023 clients=8 client_gap_ms_mean=324.0 client_gap_ms_max=328.4
+  T3 PASS
+run 6 (tail = node 3):
+  fail 3: OK, shard 0 view 2 chain (head..tail): 1 2 
+  ops=127218 errors=0 throughput=6360 ops/s p50=780 us p99=2930 us
+    node 1 shard 0  view=2 lastApplied=63383 state=8cbdb3f8e64d3b17 log=cb2bb729b571006e keys=1000 pending=0
+    node 2 shard 0  view=2 lastApplied=63383 state=8cbdb3f8e64d3b17 log=cb2bb729b571006e keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 2 )
+  rows=127218 keys=1000 acked_writes=63383 clients=8 client_gap_ms_mean=162.8 client_gap_ms_max=168.1
+  T3 PASS
+run 7 (tail = node 3):
+  fail 3: OK, shard 0 view 2 chain (head..tail): 1 2 
+  ops=127787 errors=0 throughput=6389 ops/s p50=1199 us p99=2979 us
+    node 1 shard 0  view=2 lastApplied=64148 state=8366cf490f84da01 log=f24ede9086a6f8e7 keys=1000 pending=0
+    node 2 shard 0  view=2 lastApplied=64148 state=8366cf490f84da01 log=f24ede9086a6f8e7 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 2 )
+  rows=127787 keys=1000 acked_writes=64148 clients=8 client_gap_ms_mean=161.0 client_gap_ms_max=166.7
+  T3 PASS
+run 8 (tail = node 3):
+  fail 3: OK, shard 0 view 2 chain (head..tail): 1 2 
+  ops=124649 errors=0 throughput=6232 ops/s p50=848 us p99=2969 us
+    node 1 shard 0  view=2 lastApplied=62335 state=cfaa98870ff30d4c log=17eb70bf8767bfdd keys=1000 pending=0
+    node 2 shard 0  view=2 lastApplied=62335 state=cfaa98870ff30d4c log=17eb70bf8767bfdd keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 2 )
+  rows=124649 keys=1000 acked_writes=62335 clients=8 client_gap_ms_mean=301.7 client_gap_ms_max=327.3
+  T3 PASS
+run 9 (tail = node 3):
+  fail 3: OK, shard 0 view 2 chain (head..tail): 1 2 
+  ops=125200 errors=0 throughput=6259 ops/s p50=1377 us p99=2969 us
+    node 1 shard 0  view=2 lastApplied=63170 state=755156ba54701986 log=88d75b77984260d7 keys=1000 pending=0
+    node 2 shard 0  view=2 lastApplied=63170 state=755156ba54701986 log=88d75b77984260d7 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 2 )
+  rows=125200 keys=1000 acked_writes=63170 clients=8 client_gap_ms_mean=162.7 client_gap_ms_max=163.7
+  T3 PASS
+run 10 (tail = node 3):
+  fail 3: OK, shard 0 view 2 chain (head..tail): 1 2 
+  ops=124031 errors=0 throughput=6201 ops/s p50=703 us p99=3016 us
+    node 1 shard 0  view=2 lastApplied=61701 state=6144637fa5762282 log=4c12ec44b139df53 keys=1000 pending=0
+    node 2 shard 0  view=2 lastApplied=61701 state=6144637fa5762282 log=4c12ec44b139df53 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 2 )
+  rows=124031 keys=1000 acked_writes=61701 clients=8 client_gap_ms_mean=160.3 client_gap_ms_max=161.5
+  T3 PASS
+run 11 (tail = node 3):
+  fail 3: OK, shard 0 view 2 chain (head..tail): 1 2 
+  ops=120756 errors=0 throughput=6037 ops/s p50=943 us p99=3022 us
+    node 1 shard 0  view=2 lastApplied=60342 state=1d1bf449433b0af2 log=771e167390f000df keys=1000 pending=0
+    node 2 shard 0  view=2 lastApplied=60342 state=1d1bf449433b0af2 log=771e167390f000df keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 2 )
+  rows=120756 keys=1000 acked_writes=60342 clients=8 client_gap_ms_mean=160.1 client_gap_ms_max=161.6
+  T3 PASS
+run 12 (tail = node 3):
+  fail 3: OK, shard 0 view 2 chain (head..tail): 1 2 
+  ops=126839 errors=0 throughput=6341 ops/s p50=860 us p99=3007 us
+    node 1 shard 0  view=2 lastApplied=63446 state=07000398cdcacbc6 log=cb5611c830545817 keys=1000 pending=0
+    node 2 shard 0  view=2 lastApplied=63446 state=07000398cdcacbc6 log=cb5611c830545817 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 2 )
+  rows=126839 keys=1000 acked_writes=63446 clients=8 client_gap_ms_mean=220.6 client_gap_ms_max=321.4
+  T3 PASS
+run 13 (tail = node 3):
+  fail 3: OK, shard 0 view 2 chain (head..tail): 1 2 
+  ops=123914 errors=0 throughput=6195 ops/s p50=991 us p99=2978 us
+    node 1 shard 0  view=2 lastApplied=61922 state=9a9365f37787b8b5 log=486906fcfeb6138b keys=1000 pending=0
+    node 2 shard 0  view=2 lastApplied=61922 state=9a9365f37787b8b5 log=486906fcfeb6138b keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 2 )
+  rows=123914 keys=1000 acked_writes=61922 clients=8 client_gap_ms_mean=180.1 client_gap_ms_max=318.7
+  T3 PASS
+run 14 (tail = node 3):
+  fail 3: OK, shard 0 view 2 chain (head..tail): 1 2 
+  ops=126391 errors=0 throughput=6319 ops/s p50=1112 us p99=2940 us
+    node 1 shard 0  view=2 lastApplied=63240 state=d97ac9857ae3b8de log=042eb6ab3b84c006 keys=1000 pending=0
+    node 2 shard 0  view=2 lastApplied=63240 state=d97ac9857ae3b8de log=042eb6ab3b84c006 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 2 )
+  rows=126391 keys=1000 acked_writes=63240 clients=8 client_gap_ms_mean=162.6 client_gap_ms_max=167.3
+  T3 PASS
+run 15 (tail = node 3):
+  fail 3: OK, shard 0 view 2 chain (head..tail): 1 2 
+  ops=121043 errors=0 throughput=6051 ops/s p50=1312 us p99=3020 us
+    node 1 shard 0  view=2 lastApplied=60728 state=5b7bbe3425f176b9 log=41c83c2500d2eab0 keys=1000 pending=0
+    node 2 shard 0  view=2 lastApplied=60728 state=5b7bbe3425f176b9 log=41c83c2500d2eab0 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 2 )
+  rows=121043 keys=1000 acked_writes=60728 clients=8 client_gap_ms_mean=159.3 client_gap_ms_max=160.4
+  T3 PASS
+run 16 (tail = node 3):
+  fail 3: OK, shard 0 view 2 chain (head..tail): 1 2 
+  ops=122298 errors=0 throughput=6114 ops/s p50=1166 us p99=3037 us
+    node 1 shard 0  view=2 lastApplied=61216 state=227f26677426c9bb log=cc11b4d7b70301c4 keys=1000 pending=0
+    node 2 shard 0  view=2 lastApplied=61216 state=227f26677426c9bb log=cc11b4d7b70301c4 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 2 )
+  rows=122298 keys=1000 acked_writes=61216 clients=8 client_gap_ms_mean=159.6 client_gap_ms_max=161.0
+  T3 PASS
+run 17 (tail = node 3):
+  fail 3: OK, shard 0 view 2 chain (head..tail): 1 2 
+  ops=122670 errors=0 throughput=6133 ops/s p50=1135 us p99=3014 us
+    node 1 shard 0  view=2 lastApplied=61354 state=c4e1bfeb68c20df8 log=30bb4ebaed6f622e keys=1000 pending=0
+    node 2 shard 0  view=2 lastApplied=61354 state=c4e1bfeb68c20df8 log=30bb4ebaed6f622e keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 2 )
+  rows=122670 keys=1000 acked_writes=61354 clients=8 client_gap_ms_mean=159.2 client_gap_ms_max=160.8
+  T3 PASS
+run 18 (tail = node 3):
+  fail 3: OK, shard 0 view 2 chain (head..tail): 1 2 
+  ops=122080 errors=0 throughput=6103 ops/s p50=1293 us p99=3057 us
+    node 1 shard 0  view=2 lastApplied=61332 state=bc1187e475ed9b80 log=fade779460c8896f keys=1000 pending=0
+    node 2 shard 0  view=2 lastApplied=61332 state=bc1187e475ed9b80 log=fade779460c8896f keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 2 )
+  rows=122080 keys=1000 acked_writes=61332 clients=8 client_gap_ms_mean=160.4 client_gap_ms_max=163.6
+  T3 PASS
+run 19 (tail = node 3):
+  fail 3: OK, shard 0 view 2 chain (head..tail): 1 2 
+  ops=125273 errors=0 throughput=6263 ops/s p50=892 us p99=2963 us
+    node 1 shard 0  view=2 lastApplied=62547 state=a56c44055fa15c75 log=f5f0edafbe36aeb8 keys=1000 pending=0
+    node 2 shard 0  view=2 lastApplied=62547 state=a56c44055fa15c75 log=f5f0edafbe36aeb8 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 2 )
+  rows=125273 keys=1000 acked_writes=62547 clients=8 client_gap_ms_mean=163.1 client_gap_ms_max=172.3
+  T3 PASS
+run 20 (tail = node 3):
+  fail 3: OK, shard 0 view 2 chain (head..tail): 1 2 
+  ops=123845 errors=0 throughput=6192 ops/s p50=830 us p99=2996 us
+    node 1 shard 0  view=2 lastApplied=61717 state=84ffddc2a4c9495a log=a389154149e537c7 keys=1000 pending=0
+    node 2 shard 0  view=2 lastApplied=61717 state=84ffddc2a4c9495a log=a389154149e537c7 keys=1000 pending=0
+  shard 0: CONSISTENT (view 2, chain 1 2 )
+  rows=123845 keys=1000 acked_writes=61717 clients=8 client_gap_ms_mean=159.9 client_gap_ms_max=161.9
+  T3 PASS
+T3 tail: 20/20 runs passed
+worst client gap per run (ms): mean 204.0 max 331.2
+average client gap per run (ms): mean 188.3 max 327.1

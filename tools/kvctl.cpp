@@ -1,6 +1,6 @@
 #include <cstdio>
 #include <iostream>
-#include <map>
+#include <string>
 #include <vector>
 
 #include "common/args.h"
@@ -16,6 +16,12 @@ struct NodeState {
   DumpResp d;
 };
 
+static std::string joinIds(const std::vector<int>& ids) {
+  std::string s;
+  for (int id : ids) s += std::to_string(id) + " ";
+  return s;
+}
+
 static void printNode(const NodeState& n, int shard) {
   if (!n.ok) {
     std::printf("  node %d shard %d  UNREACHABLE\n", n.id, shard);
@@ -27,21 +33,48 @@ static void printNode(const NodeState& n, int shard) {
               (unsigned long long)n.d.numKeys, (unsigned long long)n.d.pendingCount);
 }
 
+static int failNode(const Config& cfg, RpcClient& rpc, int id) {
+  ReconfigReq req;
+  req.shard = cfg.node(id).shard;
+  req.kind = ReconfigKind::FAIL;
+  req.nodeId = id;
+  ReconfigResp resp;
+  if (!rpc.call(cfg.coordinator(), req, resp, cfg.rpcTimeoutMs())) {
+    std::printf("fail %d: coordinator unreachable\n", id);
+    return 1;
+  }
+  std::printf("fail %d: %s, shard %d view %llu chain (head..tail): %s\n", id, statusName(resp.status), req.shard,
+              (unsigned long long)resp.view.num, joinIds(resp.view.chain).c_str());
+  return resp.status == Status::OK ? 0 : 1;
+}
+
 int main(int argc, char** argv) {
   try {
     Args args(argc, argv);
     Config cfg = Config::fromFile(args.required("config"));
+    RpcClient rpc;
+
+    if (args.has("fail")) return failNode(cfg, rpc, std::stoi(args.str("fail")));
+
     bool check = args.has("check");
     if (!check && !args.has("dump")) {
-      std::cerr << "usage: kvctl --config FILE (--dump | --check)\n";
+      std::cerr << "usage: kvctl --config FILE (--dump | --check | --fail ID)\n";
       return 2;
     }
 
-    RpcClient rpc;
     bool allConsistent = true;
     for (int s = 0; s < cfg.numShards(); s++) {
+      QueryReq q;
+      q.shard = s;
+      QueryResp view;
+      if (!rpc.call(cfg.coordinator(), q, view, cfg.rpcTimeoutMs()) || view.view.chain.empty()) {
+        std::printf("shard %d: coordinator unreachable or no chain\n", s);
+        allConsistent = false;
+        continue;
+      }
+
       std::vector<NodeState> nodes;
-      for (int id : cfg.initialChain(s)) {
+      for (int id : view.view.chain) {
         NodeState n{id, false, DumpResp{}};
         n.ok = rpc.call(cfg.node(id).addr, DumpReq{}, n.d, cfg.rpcTimeoutMs());
         nodes.push_back(n);
@@ -67,7 +100,8 @@ int main(int argc, char** argv) {
           std::printf("  shard %d: node %d differs from node %d\n", s, n.id, first.id);
         }
       }
-      std::printf("shard %d: %s\n", s, consistent ? "CONSISTENT" : "INCONSISTENT");
+      std::printf("shard %d: %s (view %llu, chain %s)\n", s, consistent ? "CONSISTENT" : "INCONSISTENT",
+                  (unsigned long long)view.view.num, joinIds(view.view.chain).c_str());
       if (!consistent) allConsistent = false;
     }
     return (check && !allConsistent) ? 1 : 0;

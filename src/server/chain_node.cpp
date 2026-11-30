@@ -19,6 +19,12 @@ static const char* roleOf(const View& v, int id) {
   return "IDLE";
 }
 
+static std::string chainStr(const View& v) {
+  std::string s;
+  for (int id : v.chain) s += std::to_string(id) + " ";
+  return s;
+}
+
 ChainNode::ChainNode(int id, const Config& cfg, Storage& storage)
     : id_(id), shard_(cfg.node(id).shard), cfg_(cfg), storage_(storage) {
   view_.num = 1;
@@ -71,11 +77,46 @@ void ChainNode::recover() {
 }
 
 void ChainNode::installView(const View& v) {
+  int oldSucc = view_.successorOf(id_);
+  int oldPred = view_.predecessorOf(id_);
+  bool wasHead = isHead();
   bool wasTail = isTail();
+
   view_ = v;
-  if (wasTail && !isTail()) waiters_.failAll();
+  int newSucc = view_.successorOf(id_);
+  int newPred = view_.predecessorOf(id_);
   logSetRole(roleOf(view_, id_));
-  LOG("installed view %llu", (unsigned long long)view_.num);
+  LOG("installed view %llu chain (head..tail): %s", (unsigned long long)view_.num, chainStr(view_).c_str());
+  outCv_.notify_all();
+  ackCv_.notify_all();
+
+  if (view_.indexOf(id_) < 0) {
+    LOG("not in the chain any more");
+    waiters_.failAll();
+    outQueue_.clear();
+    return;
+  }
+  if (wasTail) waiters_.failAll();
+  if (!wasHead && isHead()) LOG("became head, next index %llu", (unsigned long long)(lastApplied_ + 1));
+
+  if (!wasTail && isTail()) {
+    LOG("became tail: committing %zu pending ops up to index %llu", pending_.size(),
+        (unsigned long long)lastApplied_);
+    pending_.clear();
+    outQueue_.clear();
+    scheduleAck(lastApplied_);
+  } else if (newSucc != oldSucc && newSucc >= 0) {
+    LOG("new successor %d: resending %zu pending ops", newSucc, pending_.size());
+    outQueue_.clear();
+    for (const auto& p : pending_) outQueue_.push_back(p.second);
+    outCv_.notify_one();
+  }
+
+  if (newPred != oldPred) {
+    LOG("new predecessor %d", newPred);
+    ackSent_ = 0;
+    ackCv_.notify_one();
+  }
 }
 
 ClientResp ChainNode::onClient(const ClientReq& req) {
@@ -155,6 +196,15 @@ AckResp ChainNode::onAck(const AckReq& req) {
   return resp;
 }
 
+NewViewResp ChainNode::onNewView(const NewViewReq& req) {
+  std::lock_guard<std::mutex> g(mu_);
+  if (req.view.shard == shard_ && req.view.num > view_.num) installView(req.view);
+  NewViewResp resp;
+  resp.status = Status::OK;
+  resp.lastApplied = lastApplied_;
+  return resp;
+}
+
 WaitCommitResp ChainNode::onWaitCommit(const WaitCommitReq& req) {
   WaitCommitResp resp;
   {
@@ -213,13 +263,16 @@ void ChainNode::forwardLoop(const std::atomic<bool>& stop) {
     req.viewNum = viewNum;
     req.op = op;
     ForwardResp resp;
-    bool ok = rpc_.call(succ, req, resp, cfg_.rpcTimeoutMs()) && resp.status == Status::OK;
+    bool sent = rpc_.call(succ, req, resp, cfg_.rpcTimeoutMs());
+    bool ok = sent && resp.status == Status::OK;
+    int waitMs = sent ? 5 : 50;
 
     if (ok) {
       std::lock_guard<std::mutex> g(mu_);
       if (!outQueue_.empty() && outQueue_.front().opIndex == op.opIndex) outQueue_.pop_front();
     } else {
-      std::this_thread::sleep_for(std::chrono::milliseconds(50));
+      std::unique_lock<std::mutex> lk(mu_);
+      outCv_.wait_for(lk, std::chrono::milliseconds(waitMs), [&] { return view_.num != viewNum || stop; });
     }
   }
 }
@@ -248,13 +301,16 @@ void ChainNode::ackLoop(const std::atomic<bool>& stop) {
     req.viewNum = viewNum;
     req.opIndex = n;
     AckResp resp;
-    bool ok = rpc_.call(pred, req, resp, cfg_.rpcTimeoutMs()) && resp.status == Status::OK;
+    bool sent = rpc_.call(pred, req, resp, cfg_.rpcTimeoutMs());
+    bool ok = sent && resp.status == Status::OK;
+    int waitMs = sent ? 5 : 50;
 
     if (ok) {
       std::lock_guard<std::mutex> g(mu_);
       if (n > ackSent_) ackSent_ = n;
     } else {
-      std::this_thread::sleep_for(std::chrono::milliseconds(50));
+      std::unique_lock<std::mutex> lk(mu_);
+      ackCv_.wait_for(lk, std::chrono::milliseconds(waitMs), [&] { return view_.num != viewNum || stop; });
     }
   }
 }
@@ -308,6 +364,7 @@ void ChainNode::run(const std::atomic<bool>& stop) {
   srv_->handle<WaitCommitReq, WaitCommitResp>([this](const WaitCommitReq& r) { return onWaitCommit(r); });
   srv_->handle<ForwardReq, ForwardResp>([this](const ForwardReq& r) { return onForward(r); });
   srv_->handle<AckReq, AckResp>([this](const AckReq& r) { return onAck(r); });
+  srv_->handle<NewViewReq, NewViewResp>([this](const NewViewReq& r) { return onNewView(r); });
   srv_->handle<DumpReq, DumpResp>([this](const DumpReq& r) { return onDump(r); });
 
   srv_->start();

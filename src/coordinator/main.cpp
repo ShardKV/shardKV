@@ -10,6 +10,7 @@
 #include "common/log.h"
 #include "common/messages.h"
 #include "coordinator/coordinator.h"
+#include "transport/rpc_client.h"
 #include "transport/rpc_server.h"
 
 using namespace shardkv;
@@ -41,7 +42,26 @@ int main(int argc, char** argv) {
     });
     srv.handle<PingReq, PingResp>([&coord](const PingReq& r) { return coord.onPing(r, nowMs()); });
     srv.handle<QueryReq, QueryResp>([&coord](const QueryReq& r) { return coord.onQuery(r); });
-    srv.handle<ReconfigReq, ReconfigResp>([&coord](const ReconfigReq& r) { return coord.onReconfig(r); });
+    srv.handle<ReconfigReq, ReconfigResp>([&coord, &cfg](const ReconfigReq& r) {
+      ReconfigResp resp = coord.onReconfig(r);
+      if (resp.status != Status::OK) {
+        LOG("reconfig shard %d node %d refused: %s", r.shard, r.nodeId, statusName(resp.status));
+        return resp;
+      }
+      LOG("reconfig shard %d: removed node %d, view %llu chain (head..tail): %s", r.shard, r.nodeId,
+          (unsigned long long)resp.view.num, joinIds(resp.view.chain).c_str());
+      NewViewReq nv;
+      nv.view = resp.view;
+      for (int id : resp.view.chain) nv.addrs.push_back(cfg.node(id).addr);
+      RpcClient rpc;
+      for (auto it = resp.view.chain.rbegin(); it != resp.view.chain.rend(); ++it) {
+        int id = *it;
+        NewViewResp nr;
+        if (!rpc.call(cfg.node(id).addr, nv, nr, cfg.rpcTimeoutMs()))
+          LOG("new view push to node %d failed (it will get the view from its next ping)", id);
+      }
+      return resp;
+    });
 
     std::signal(SIGINT, onSignal);
     std::signal(SIGTERM, onSignal);

@@ -71,3 +71,51 @@ TEST(coord_unknown_shard) {
   CHECK_EQ(r.view.num, 0u);
   CHECK(r.addrs.empty());
 }
+
+static ReconfigResp failNode(Coordinator& c, int shard, int id) {
+  ReconfigReq r;
+  r.shard = shard;
+  r.kind = ReconfigKind::FAIL;
+  r.nodeId = id;
+  return c.onReconfig(r);
+}
+
+TEST(coord_reconfig_remove_head) {
+  Config cfg = Config::fromString(kConf);
+  Coordinator c(cfg, 0);
+  ReconfigResp r = failNode(c, 0, 1);
+  CHECK(r.status == Status::OK);
+  CHECK_EQ(r.view.num, 2u);
+  CHECK((r.view.chain == std::vector<int>{2, 3}));
+  QueryReq q; q.shard = 0;
+  CHECK((c.onQuery(q).view.chain == std::vector<int>{2, 3}));
+}
+
+TEST(coord_reconfig_remove_middle) {
+  Config cfg = Config::fromString(kConf);
+  Coordinator c(cfg, 0);
+  ReconfigResp r = failNode(c, 0, 2);
+  CHECK(r.status == Status::OK);
+  CHECK_EQ(r.view.num, 2u);
+  CHECK((r.view.chain == std::vector<int>{1, 3}));
+}
+
+TEST(coord_reconfig_remove_tail) {
+  Config cfg = Config::fromString(kConf);
+  Coordinator c(cfg, 0);
+  ReconfigResp r = failNode(c, 0, 3);
+  CHECK(r.status == Status::OK);
+  CHECK_EQ(r.view.num, 2u);
+  CHECK((r.view.chain == std::vector<int>{1, 2}));
+  PingReq p; p.nodeId = 2; p.shard = 0;
+  CHECK_EQ(c.onPing(p, 100).view.num, 2u);
+}
+
+TEST(coord_reconfig_refused) {
+  Config cfg = Config::fromString(kConf);
+  Coordinator c(cfg, 0);
+  CHECK(failNode(c, 0, 9).status == Status::ERR_BAD_REQUEST);
+  CHECK(failNode(c, 1, 4).status == Status::ERR_BAD_REQUEST);
+  QueryReq q; q.shard = 0;
+  CHECK_EQ(c.onQuery(q).view.num, 1u);
+}
