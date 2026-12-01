@@ -30,6 +30,7 @@ ChainNode::ChainNode(int id, const Config& cfg, Storage& storage)
   view_.num = 1;
   view_.shard = shard_;
   view_.chain = cfg.initialChain(shard_);
+  snapshotEvery_ = static_cast<uint64_t>(cfg.intOption("snapshot_every", 20000));
 }
 
 Reply ChainNode::applyOp(const Op& op) {
@@ -38,10 +39,8 @@ Reply ChainNode::applyOp(const Op& op) {
   storage_.sync();
   dedup_.record(op.clientId, op.seq, rep);
   lastApplied_ = op.opIndex;
-  std::string entry = std::to_string(logHash_) + "|" + std::to_string(op.opIndex) + "|" +
-                      std::to_string(op.clientId) + "|" + std::to_string(op.seq) + "|" + opName(op.type) +
-                      "|" + op.key + "|" + op.value;
-  logHash_ = fnv1a(entry);
+  mixLog(op);
+  maybeSnapshot();
   return rep;
 }
 
@@ -68,10 +67,12 @@ void ChainNode::recover() {
   kv_.load(r.kvBlob);
   dedup_.load(r.dedupBlob);
   lastApplied_ = r.snapshotIndex;
+  logHash_ = r.logHash;
   for (const Op& op : r.walOps) {
     Reply rep = kv_.apply(op);
     dedup_.record(op.clientId, op.seq, rep);
     lastApplied_ = op.opIndex;
+    mixLog(op);
   }
   LOG("recovered: lastApplied=%llu keys=%zu", (unsigned long long)lastApplied_, kv_.size());
 }
@@ -87,6 +88,7 @@ void ChainNode::installView(const View& v) {
   int newPred = view_.predecessorOf(id_);
   logSetRole(roleOf(view_, id_));
   LOG("installed view %llu chain (head..tail): %s", (unsigned long long)view_.num, chainStr(view_).c_str());
+  storage_.writeMeta(view_.num);
   outCv_.notify_all();
   ackCv_.notify_all();
 
@@ -381,6 +383,20 @@ void ChainNode::run(const std::atomic<bool>& stop) {
   pinger.join();
   srv_->stop();
   LOG("shutting down");
+}
+
+void ChainNode::mixLog(const Op& op) {
+  std::string entry = std::to_string(logHash_) + "|" + std::to_string(op.opIndex) + "|" +
+                      std::to_string(op.clientId) + "|" + std::to_string(op.seq) + "|" + opName(op.type) +
+                      "|" + op.key + "|" + op.value;
+  logHash_ = fnv1a(entry);
+}
+
+void ChainNode::maybeSnapshot() {
+  if (snapshotEvery_ == 0 || ++opsSinceSnapshot_ < snapshotEvery_) return;
+  storage_.writeSnapshot(kv_.serialize(), dedup_.serialize(), lastApplied_, logHash_);
+  opsSinceSnapshot_ = 0;
+  LOG("snapshot at index %llu (%zu keys)", (unsigned long long)lastApplied_, kv_.size());
 }
 
 }

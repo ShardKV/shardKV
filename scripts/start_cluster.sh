@@ -1,16 +1,21 @@
 #!/usr/bin/env bash
 source "$(dirname "$0")/common.sh"
 
-CONF="$(abs_path "${1:?usage: start_cluster.sh <cluster.conf> [--build DIR] [--with-spares]}")"; shift
-BUILD_DIR="build"; WITH_SPARES=0
+CONF="$(abs_path "${1:?usage: start_cluster.sh <cluster.conf> [--build DIR] [--with-spares] [--fresh]}")"; shift
+BUILD_DIR="build"; WITH_SPARES=0; FRESH=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --build) BUILD_DIR="$2"; shift 2 ;;
     --with-spares) WITH_SPARES=1; shift ;;
+    --fresh) FRESH=1; shift ;;
     *) echo "unknown option $1"; exit 1 ;;
   esac
 done
 [[ -x "$REPO/$BUILD_DIR/server" ]] || { echo "binaries not found in $BUILD_DIR -- run make first"; exit 1; }
+
+if [[ $FRESH -eq 1 ]]; then
+  for host in $(hosts_in "$CONF"); do run_on "$host" "rm -rf $RUN_DIR/data"; done
+fi
 
 start_one() {
   local kind="$1" id="$2" host="$3" bin args
