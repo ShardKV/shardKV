@@ -1,0 +1,61 @@
+run 1 (live):
+  PUT v1 seq 1: head=ACCEPTED commit=OK
+  PUT v2 seq 2: head=ACCEPTED commit=OK
+  resend seq 1: head=ACCEPTED commit=OK
+T6 phase 1 PASS: value=v2 head lastApplied 0 -> 2
+  resend seq 1: head=ACCEPTED commit=OK
+  resend seq 2: head=ACCEPTED commit=OK
+T6 phase 2 PASS: value=v2 head lastApplied 2 -> 2
+    node 1 shard 0  view=1 lastApplied=2 state=460f19e6a0c4450a log=7495e6dbb986764e keys=1 pending=0
+    node 2 shard 0  view=1 lastApplied=2 state=460f19e6a0c4450a log=7495e6dbb986764e keys=1 pending=0
+    node 3 shard 0  view=1 lastApplied=2 state=460f19e6a0c4450a log=7495e6dbb986764e keys=1 pending=0
+  shard 0: CONSISTENT (view 1, chain 1 2 3 )
+run 2 (live):
+  PUT v1 seq 1: head=ACCEPTED commit=OK
+  PUT v2 seq 2: head=ACCEPTED commit=OK
+  resend seq 1: head=ACCEPTED commit=OK
+T6 phase 1 PASS: value=v2 head lastApplied 0 -> 2
+  resend seq 1: head=ACCEPTED commit=OK
+  resend seq 2: head=ACCEPTED commit=OK
+T6 phase 2 PASS: value=v2 head lastApplied 2 -> 2
+    node 1 shard 0  view=1 lastApplied=2 state=460f19e6a0c4450a log=7495e6dbb986764e keys=1 pending=0
+    node 2 shard 0  view=1 lastApplied=2 state=460f19e6a0c4450a log=7495e6dbb986764e keys=1 pending=0
+    node 3 shard 0  view=1 lastApplied=2 state=460f19e6a0c4450a log=7495e6dbb986764e keys=1 pending=0
+  shard 0: CONSISTENT (view 1, chain 1 2 3 )
+run 3 (live):
+  PUT v1 seq 1: head=ACCEPTED commit=OK
+  PUT v2 seq 2: head=ACCEPTED commit=OK
+  resend seq 1: head=ACCEPTED commit=OK
+T6 phase 1 PASS: value=v2 head lastApplied 0 -> 2
+  resend seq 1: head=ACCEPTED commit=OK
+  resend seq 2: head=ACCEPTED commit=OK
+T6 phase 2 PASS: value=v2 head lastApplied 2 -> 2
+    node 1 shard 0  view=1 lastApplied=2 state=460f19e6a0c4450a log=7495e6dbb986764e keys=1 pending=0
+    node 2 shard 0  view=1 lastApplied=2 state=460f19e6a0c4450a log=7495e6dbb986764e keys=1 pending=0
+    node 3 shard 0  view=1 lastApplied=2 state=460f19e6a0c4450a log=7495e6dbb986764e keys=1 pending=0
+  shard 0: CONSISTENT (view 1, chain 1 2 3 )
+run 4 (live):
+  PUT v1 seq 1: head=ACCEPTED commit=OK
+  PUT v2 seq 2: head=ACCEPTED commit=OK
+  resend seq 1: head=ACCEPTED commit=OK
+T6 phase 1 PASS: value=v2 head lastApplied 0 -> 2
+  resend seq 1: head=ACCEPTED commit=OK
+  resend seq 2: head=ACCEPTED commit=OK
+T6 phase 2 PASS: value=v2 head lastApplied 2 -> 2
+    node 1 shard 0  view=1 lastApplied=2 state=460f19e6a0c4450a log=7495e6dbb986764e keys=1 pending=0
+    node 2 shard 0  view=1 lastApplied=2 state=460f19e6a0c4450a log=7495e6dbb986764e keys=1 pending=0
+    node 3 shard 0  view=1 lastApplied=2 state=460f19e6a0c4450a log=7495e6dbb986764e keys=1 pending=0
+  shard 0: CONSISTENT (view 1, chain 1 2 3 )
+run 5 (live):
+  PUT v1 seq 1: head=ACCEPTED commit=OK
+  PUT v2 seq 2: head=ACCEPTED commit=OK
+  resend seq 1: head=ACCEPTED commit=OK
+T6 phase 1 PASS: value=v2 head lastApplied 0 -> 2
+  resend seq 1: head=ACCEPTED commit=OK
+  resend seq 2: head=ACCEPTED commit=OK
+T6 phase 2 PASS: value=v2 head lastApplied 2 -> 2
+    node 1 shard 0  view=1 lastApplied=2 state=460f19e6a0c4450a log=7495e6dbb986764e keys=1 pending=0
+    node 2 shard 0  view=1 lastApplied=2 state=460f19e6a0c4450a log=7495e6dbb986764e keys=1 pending=0
+    node 3 shard 0  view=1 lastApplied=2 state=460f19e6a0c4450a log=7495e6dbb986764e keys=1 pending=0
+  shard 0: CONSISTENT (view 1, chain 1 2 3 )
+T6 live: 5/5 runs passed

@@ -1,0 +1,31 @@
+run 1:
+ops=20511 errors=0 throughput=1367 ops/s p50=5717 us p99=7882 us
+  node 1 shard 0  view=1 lastApplied=20511 state=ace194750832b98b log=075e5350362c92ee keys=8717 pending=0
+  node 2 shard 0  view=1 lastApplied=20511 state=ace194750832b98b log=075e5350362c92ee keys=8717 pending=0
+  node 3 shard 0  view=1 lastApplied=20511 state=ace194750832b98b log=075e5350362c92ee keys=8717 pending=0
+shard 0: CONSISTENT (view 1, chain 1 2 3 )
+run 2:
+ops=20701 errors=0 throughput=1380 ops/s p50=5690 us p99=7796 us
+  node 1 shard 0  view=1 lastApplied=20701 state=2ed335731a70dcc2 log=0a778a5e0665de1a keys=8756 pending=0
+  node 2 shard 0  view=1 lastApplied=20701 state=2ed335731a70dcc2 log=0a778a5e0665de1a keys=8756 pending=0
+  node 3 shard 0  view=1 lastApplied=20701 state=2ed335731a70dcc2 log=0a778a5e0665de1a keys=8756 pending=0
+shard 0: CONSISTENT (view 1, chain 1 2 3 )
+run 3:
+ops=22210 errors=0 throughput=1480 ops/s p50=5246 us p99=7320 us
+  node 1 shard 0  view=1 lastApplied=22210 state=8759d43c6034c5b1 log=55902200a0c8ae3e keys=8898 pending=0
+  node 2 shard 0  view=1 lastApplied=22210 state=8759d43c6034c5b1 log=55902200a0c8ae3e keys=8898 pending=0
+  node 3 shard 0  view=1 lastApplied=22210 state=8759d43c6034c5b1 log=55902200a0c8ae3e keys=8898 pending=0
+shard 0: CONSISTENT (view 1, chain 1 2 3 )
+run 4:
+ops=16530 errors=0 throughput=1102 ops/s p50=7222 us p99=9998 us
+  node 1 shard 0  view=1 lastApplied=16530 state=7f56c0ec33f07015 log=ecad5fd5ad209b5f keys=8087 pending=0
+  node 2 shard 0  view=1 lastApplied=16530 state=7f56c0ec33f07015 log=ecad5fd5ad209b5f keys=8087 pending=0
+  node 3 shard 0  view=1 lastApplied=16530 state=7f56c0ec33f07015 log=ecad5fd5ad209b5f keys=8087 pending=0
+shard 0: CONSISTENT (view 1, chain 1 2 3 )
+run 5:
+ops=20843 errors=0 throughput=1389 ops/s p50=5631 us p99=7857 us
+  node 1 shard 0  view=1 lastApplied=20843 state=e1aeba55e738eb8f log=93a87d530d429468 keys=8762 pending=0
+  node 2 shard 0  view=1 lastApplied=20843 state=e1aeba55e738eb8f log=93a87d530d429468 keys=8762 pending=0
+  node 3 shard 0  view=1 lastApplied=20843 state=e1aeba55e738eb8f log=93a87d530d429468 keys=8762 pending=0
+shard 0: CONSISTENT (view 1, chain 1 2 3 )
+T2: 5/5 runs passed

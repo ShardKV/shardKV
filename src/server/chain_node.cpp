@@ -121,9 +121,10 @@ void ChainNode::installView(const View& v) {
 
   if (!wasMember) {
     member_ = true;
-    synced_ = view_.num == 1;
+    synced_ = view_.num == 1 && lastApplied_ == 0;
+    if (!synced_ && newPred < 0) synced_ = true;
     if (synced_) {
-      LOG("member of the initial chain");
+      LOG("serving from local state: lastApplied=%llu", (unsigned long long)lastApplied_);
     } else {
       LOG("joining: waiting for a snapshot from node %d", newPred);
       waiters_.failAll();
@@ -155,6 +156,10 @@ void ChainNode::installView(const View& v) {
     outCv_.notify_one();
   }
 
+  if (!synced_ && newPred < 0) {
+    synced_ = true;
+    LOG("first in the chain with no one to sync from: serving from local state, lastApplied=%llu", (unsigned long long)lastApplied_);
+  }
   if (newPred != oldPred) {
     LOG("new predecessor %d", newPred);
     ackSent_ = 0;
@@ -274,6 +279,7 @@ TransferResp ChainNode::onTransfer(const TransferReq& req) {
   storage_.writeSnapshot(req.kvBlob, req.dedupBlob, req.lastApplied, req.logHash);
   opsSinceSnapshot_ = 0;
   synced_ = true;
+  outCv_.notify_all();
   if (isTail()) scheduleAck(lastApplied_);
   LOG("loaded snapshot: lastApplied=%llu keys=%zu, now synced", (unsigned long long)lastApplied_, kv_.size());
   resp.status = Status::OK;
@@ -328,7 +334,7 @@ void ChainNode::forwardLoop(const std::atomic<bool>& stop) {
     {
       std::unique_lock<std::mutex> lk(mu_);
       outCv_.wait_for(lk, std::chrono::milliseconds(100),
-                      [&] { return !outQueue_.empty() || needTransfer_ || stop; });
+                      [&] { return !outQueue_.empty() || (needTransfer_ && synced_) || stop; });
       if (stop) break;
       int s = view_.successorOf(id_);
       if (s < 0) {
@@ -338,7 +344,7 @@ void ChainNode::forwardLoop(const std::atomic<bool>& stop) {
       }
       succ = cfg_.node(s).addr;
       viewNum = view_.num;
-      if (needTransfer_) {
+      if (needTransfer_ && synced_) {
         transfer = true;
         tr.viewNum = viewNum;
         tr.lastApplied = lastApplied_;
