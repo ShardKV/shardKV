@@ -8,7 +8,7 @@ PASS=0
 for i in $(seq 1 "$RUNS"); do
   "$REPO/scripts/stop_cluster.sh" "$CONF" > /dev/null
   sleep 1
-  "$REPO/scripts/start_cluster.sh" "$CONF" > /dev/null
+  "$REPO/scripts/start_cluster.sh" "$CONF" --fresh > /dev/null
   sleep 1
   echo "run $i:"
   if "$REPO/build/t1_check" --config "$CONF" --ops "$OPS" --seed "$i"; then

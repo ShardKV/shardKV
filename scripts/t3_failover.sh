@@ -22,7 +22,7 @@ for i in $(seq 1 "$RUNS"); do
   "$REPO/scripts/stop_cluster.sh" "$CONF" > /dev/null
   sleep 1
   for host in $(hosts_in "$CONF"); do run_on "$host" "rm -f $LOG_DIR/*"; done
-  "$REPO/scripts/start_cluster.sh" "$CONF" > /dev/null
+  "$REPO/scripts/start_cluster.sh" "$CONF" --fresh > /dev/null
   sleep 1
   echo "run $i ($ROLE = node $VICTIM):"
 

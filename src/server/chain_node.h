@@ -31,6 +31,8 @@ class ChainNode {
   DumpResp onDump(const DumpReq& req);
 
   Reply applyOp(const Op& op);                  
+  void mixLog(const Op& op);                    
+  void maybeSnapshot();                         
   void passOn(const Op& op, const Reply& rep);  
   void scheduleAck(uint64_t opIndex);           
   void recover();
@@ -52,6 +54,8 @@ class ChainNode {
   View view_;
   uint64_t lastApplied_ = 0;
   uint64_t logHash_ = 0;
+  uint64_t opsSinceSnapshot_ = 0;
+  uint64_t snapshotEvery_ = 20000;
   std::map<uint64_t, Op> pending_;
   std::deque<Op> outQueue_;
   std::condition_variable outCv_;
