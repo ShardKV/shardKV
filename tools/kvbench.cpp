@@ -36,18 +36,27 @@ static std::string tagOf(const std::string& v) {
   return p == std::string::npos ? v : v.substr(0, p);
 }
 
+static bool fileEmpty(const std::string& path) {
+  std::ifstream f(path);
+  return !f.good() || f.peek() == std::ifstream::traits_type::eof();
+}
+
 int main(int argc, char** argv) {
   try {
     Args args(argc, argv);
     Config cfg = Config::fromFile(args.required("config"));
     int nthreads = args.num("threads", 8);
     int duration = args.num("duration", 10);
+    int warmup = args.num("warmup", 0);
     int mix = args.num("mix", 50);
     std::string dist = args.str("dist", "uniform");
     int nkeys = args.num("keys", 10000);
     int vsize = args.num("value-size", 100);
     std::string out = args.str("out", "");
+    std::string summary = args.str("summary", "");
+    std::string label = args.str("label", "");
     if (dist != "uniform" && dist != "zipf") throw std::runtime_error("--dist must be uniform or zipf");
+    if (warmup >= duration) throw std::runtime_error("--warmup must be shorter than --duration");
 
     std::vector<double> cdf;
     if (dist == "zipf") {
@@ -63,6 +72,7 @@ int main(int argc, char** argv) {
     std::vector<std::vector<Rec>> recs(nthreads);
     auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(duration);
     uint64_t t0 = nowUs();
+    uint64_t measureFrom = t0 + static_cast<uint64_t>(warmup) * 1000000;
     std::vector<std::thread> ts;
 
     for (int t = 0; t < nthreads; t++) {
@@ -103,19 +113,31 @@ int main(int argc, char** argv) {
       });
     }
     for (auto& th : ts) th.join();
-    double secs = (nowUs() - t0) / 1e6;
+    uint64_t tEnd = nowUs();
+    double secs = (tEnd - measureFrom) / 1e6;
 
     std::vector<double> lat;
     size_t errors = 0;
     for (const auto& v : recs)
       for (const auto& r : v) {
-        lat.push_back((double)(r.endUs - r.startUs));
         if (r.status != Status::OK && r.status != Status::ERR_NO_KEY) errors++;
+        if (r.startUs < measureFrom) continue;
+        lat.push_back((double)(r.endUs - r.startUs));
       }
     std::sort(lat.begin(), lat.end());
     auto pct = [&](double p) { return lat.empty() ? 0.0 : lat[std::min(lat.size() - 1, (size_t)(p * lat.size()))]; };
-    std::printf("ops=%zu errors=%zu throughput=%.0f ops/s p50=%.0f us p99=%.0f us\n", lat.size(), errors,
-                lat.size() / secs, pct(0.50), pct(0.99));
+    double tput = lat.size() / secs;
+    std::printf("ops=%zu errors=%zu throughput=%.0f ops/s p50=%.0f us p99=%.0f us\n", lat.size(), errors, tput,
+                pct(0.50), pct(0.99));
+
+    if (!summary.empty()) {
+      bool header = fileEmpty(summary);
+      std::ofstream s(summary, std::ios::app);
+      if (header) s << "label,threads,mix,dist,keys,duration,warmup,ops,throughput,p50_us,p99_us,errors\n";
+      s << label << "," << nthreads << "," << mix << "," << dist << "," << nkeys << "," << duration << ","
+        << warmup << "," << lat.size() << "," << (long)tput << "," << (long)pct(0.50) << ","
+        << (long)pct(0.99) << "," << errors << "\n";
+    }
 
     if (!out.empty()) {
       std::ofstream f(out);
