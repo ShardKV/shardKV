@@ -48,11 +48,21 @@ ReconfigResp Coordinator::onReconfig(const ReconfigReq& req) {
   }
   View& v = it->second;
   resp.view = v;
+  int pos = v.indexOf(req.nodeId);
+
   if (req.kind == ReconfigKind::JOIN) {
-    resp.status = Status::ERR_RETRY;
+    bool known = cfg_.hasNode(req.nodeId) && cfg_.node(req.nodeId).shard == req.shard;
+    if (!known || pos >= 0) {
+      resp.status = Status::ERR_BAD_REQUEST;
+      return resp;
+    }
+    v.chain.push_back(req.nodeId);
+    v.num++;
+    resp.status = Status::OK;
+    resp.view = v;
     return resp;
   }
-  int pos = v.indexOf(req.nodeId);
+
   if (pos < 0 || v.chain.size() <= 1) {
     resp.status = Status::ERR_BAD_REQUEST;
     return resp;

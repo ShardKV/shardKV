@@ -33,17 +33,18 @@ static void printNode(const NodeState& n, int shard) {
               (unsigned long long)n.d.numKeys, (unsigned long long)n.d.pendingCount);
 }
 
-static int failNode(const Config& cfg, RpcClient& rpc, int id) {
+static int reconfigNode(const Config& cfg, RpcClient& rpc, int id, ReconfigKind kind) {
+  const char* name = kind == ReconfigKind::JOIN ? "join" : "fail";
   ReconfigReq req;
   req.shard = cfg.node(id).shard;
-  req.kind = ReconfigKind::FAIL;
+  req.kind = kind;
   req.nodeId = id;
   ReconfigResp resp;
   if (!rpc.call(cfg.coordinator(), req, resp, cfg.rpcTimeoutMs())) {
-    std::printf("fail %d: coordinator unreachable\n", id);
+    std::printf("%s %d: coordinator unreachable\n", name, id);
     return 1;
   }
-  std::printf("fail %d: %s, shard %d view %llu chain (head..tail): %s\n", id, statusName(resp.status), req.shard,
+  std::printf("%s %d: %s, shard %d view %llu chain (head..tail): %s\n", name, id, statusName(resp.status), req.shard,
               (unsigned long long)resp.view.num, joinIds(resp.view.chain).c_str());
   return resp.status == Status::OK ? 0 : 1;
 }
@@ -54,11 +55,12 @@ int main(int argc, char** argv) {
     Config cfg = Config::fromFile(args.required("config"));
     RpcClient rpc;
 
-    if (args.has("fail")) return failNode(cfg, rpc, std::stoi(args.str("fail")));
+    if (args.has("fail")) return reconfigNode(cfg, rpc, std::stoi(args.str("fail")), ReconfigKind::FAIL);
+    if (args.has("join")) return reconfigNode(cfg, rpc, std::stoi(args.str("join")), ReconfigKind::JOIN);
 
     bool check = args.has("check");
     if (!check && !args.has("dump")) {
-      std::cerr << "usage: kvctl --config FILE (--dump | --check | --fail ID)\n";
+      std::cerr << "usage: kvctl --config FILE (--dump | --check | --fail ID | --join ID)\n";
       return 2;
     }
 

@@ -104,9 +104,9 @@ TEST(msg_forward_ack) {
 }
 
 TEST(msg_transfer) {
-  TransferReq q; q.viewNum = 4; q.lastApplied = 1000; q.kvBlob = std::string(1 << 20, 'k'); q.dedupBlob = "dd";
+  TransferReq q; q.viewNum = 4; q.lastApplied = 1000; q.kvBlob = std::string(1 << 20, 'k'); q.dedupBlob = "dd"; q.logHash = 99;
   auto q2 = roundTrip(q);
-  CHECK_EQ(q2.lastApplied, 1000u); CHECK_EQ(q2.kvBlob.size(), (size_t)(1 << 20)); CHECK_EQ(q2.dedupBlob, "dd");
+  CHECK_EQ(q2.lastApplied, 1000u); CHECK_EQ(q2.kvBlob.size(), (size_t)(1 << 20)); CHECK_EQ(q2.dedupBlob, "dd"); CHECK_EQ(q2.logHash, 99u);
   CHECK(roundTrip(TransferResp{}).status == Status::OK);
 }
 

@@ -136,9 +136,9 @@ AckReq AckReq::decode(Reader& r) { AckReq m; m.viewNum = r.u64(); m.opIndex = r.
 void AckResp::encode(Writer& w) const { w.u8(static_cast<uint8_t>(status)); }
 AckResp AckResp::decode(Reader& r) { AckResp m; m.status = static_cast<Status>(r.u8()); return m; }
 
-void TransferReq::encode(Writer& w) const { w.u64(viewNum); w.u64(lastApplied); w.str(kvBlob); w.str(dedupBlob); }
+void TransferReq::encode(Writer& w) const { w.u64(viewNum); w.u64(lastApplied); w.str(kvBlob); w.str(dedupBlob); w.u64(logHash); }
 TransferReq TransferReq::decode(Reader& r) {
-  TransferReq m; m.viewNum = r.u64(); m.lastApplied = r.u64(); m.kvBlob = r.str(); m.dedupBlob = r.str();
+  TransferReq m; m.viewNum = r.u64(); m.lastApplied = r.u64(); m.kvBlob = r.str(); m.dedupBlob = r.str(); m.logHash = r.u64();
   return m;
 }
 void TransferResp::encode(Writer& w) const { w.u8(static_cast<uint8_t>(status)); }
