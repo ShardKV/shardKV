@@ -1,5 +1,6 @@
 #include "server/chain_node.h"
 
+#include <algorithm>
 #include <chrono>
 #include <string>
 #include <thread>
@@ -27,9 +28,7 @@ static std::string chainStr(const View& v) {
 
 ChainNode::ChainNode(int id, const Config& cfg, Storage& storage)
     : id_(id), shard_(cfg.node(id).shard), cfg_(cfg), storage_(storage) {
-  view_.num = 1;
   view_.shard = shard_;
-  view_.chain = cfg.initialChain(shard_);
   snapshotEvery_ = static_cast<uint64_t>(cfg.intOption("snapshot_every", 20000));
 }
 
@@ -42,6 +41,20 @@ Reply ChainNode::applyOp(const Op& op) {
   mixLog(op);
   maybeSnapshot();
   return rep;
+}
+
+void ChainNode::mixLog(const Op& op) {
+  std::string entry = std::to_string(logHash_) + "|" + std::to_string(op.opIndex) + "|" +
+                      std::to_string(op.clientId) + "|" + std::to_string(op.seq) + "|" + opName(op.type) +
+                      "|" + op.key + "|" + op.value;
+  logHash_ = fnv1a(entry);
+}
+
+void ChainNode::maybeSnapshot() {
+  if (snapshotEvery_ == 0 || ++opsSinceSnapshot_ < snapshotEvery_) return;
+  storage_.writeSnapshot(kv_.serialize(), dedup_.serialize(), lastApplied_, logHash_);
+  opsSinceSnapshot_ = 0;
+  LOG("snapshot at index %llu (%zu keys)", (unsigned long long)lastApplied_, kv_.size());
 }
 
 void ChainNode::scheduleAck(uint64_t opIndex) {
@@ -80,10 +93,13 @@ void ChainNode::recover() {
 void ChainNode::installView(const View& v) {
   int oldSucc = view_.successorOf(id_);
   int oldPred = view_.predecessorOf(id_);
-  bool wasHead = isHead();
-  bool wasTail = isTail();
+  bool wasHead = member_ && isHead();
+  bool wasTail = member_ && isTail();
+  bool wasMember = member_;
+  std::vector<int> oldChain = view_.chain;
 
   view_ = v;
+  bool isMember = view_.indexOf(id_) >= 0;
   int newSucc = view_.successorOf(id_);
   int newPred = view_.predecessorOf(id_);
   logSetRole(roleOf(view_, id_));
@@ -92,15 +108,35 @@ void ChainNode::installView(const View& v) {
   outCv_.notify_all();
   ackCv_.notify_all();
 
-  if (view_.indexOf(id_) < 0) {
-    LOG("not in the chain any more");
+  if (!isMember) {
+    if (wasMember) LOG("not in the chain any more");
+    member_ = false;
+    synced_ = false;
+    needTransfer_ = false;
     waiters_.failAll();
     outQueue_.clear();
+    pending_.clear();
     return;
   }
+
+  if (!wasMember) {
+    member_ = true;
+    synced_ = view_.num == 1;
+    if (synced_) {
+      LOG("member of the initial chain");
+    } else {
+      LOG("joining: waiting for a snapshot from node %d", newPred);
+      waiters_.failAll();
+      outQueue_.clear();
+      pending_.clear();
+    }
+    return;
+  }
+
   if (wasTail) waiters_.failAll();
   if (!wasHead && isHead()) LOG("became head, next index %llu", (unsigned long long)(lastApplied_ + 1));
 
+  bool succIsNew = newSucc >= 0 && std::find(oldChain.begin(), oldChain.end(), newSucc) == oldChain.end();
   if (!wasTail && isTail()) {
     LOG("became tail: committing %zu pending ops up to index %llu", pending_.size(),
         (unsigned long long)lastApplied_);
@@ -108,9 +144,14 @@ void ChainNode::installView(const View& v) {
     outQueue_.clear();
     scheduleAck(lastApplied_);
   } else if (newSucc != oldSucc && newSucc >= 0) {
-    LOG("new successor %d: resending %zu pending ops", newSucc, pending_.size());
     outQueue_.clear();
-    for (const auto& p : pending_) outQueue_.push_back(p.second);
+    if (succIsNew) {
+      LOG("node %d joined after me: sending a snapshot before forwarding", newSucc);
+      needTransfer_ = true;
+    } else {
+      LOG("new successor %d: resending %zu pending ops", newSucc, pending_.size());
+      for (const auto& p : pending_) outQueue_.push_back(p.second);
+    }
     outCv_.notify_one();
   }
 
@@ -126,6 +167,10 @@ ClientResp ChainNode::onClient(const ClientReq& req) {
   ClientResp resp;
   std::lock_guard<std::mutex> g(mu_);
 
+  if (!synced_) {
+    resp.reply.status = Status::ERR_RETRY;
+    return resp;
+  }
   if (shardOf(in.key, cfg_.numShards()) != shard_) {
     resp.reply.status = Status::ERR_WRONG_SERVER;
     return resp;
@@ -169,6 +214,10 @@ ForwardResp ChainNode::onForward(const ForwardReq& req) {
     resp.status = Status::ERR_STALE_VIEW;
     return resp;
   }
+  if (!synced_) {
+    resp.status = Status::ERR_RETRY;
+    return resp;
+  }
   if (op.opIndex <= lastApplied_) {
     resp.status = Status::OK;
     return resp;
@@ -207,10 +256,38 @@ NewViewResp ChainNode::onNewView(const NewViewReq& req) {
   return resp;
 }
 
+TransferResp ChainNode::onTransfer(const TransferReq& req) {
+  TransferResp resp;
+  std::lock_guard<std::mutex> g(mu_);
+  if (req.viewNum != view_.num || !member_) {
+    resp.status = Status::ERR_STALE_VIEW;
+    return resp;
+  }
+  if (synced_) {
+    resp.status = Status::OK;
+    return resp;
+  }
+  kv_.load(req.kvBlob);
+  dedup_.load(req.dedupBlob);
+  lastApplied_ = req.lastApplied;
+  logHash_ = req.logHash;
+  storage_.writeSnapshot(req.kvBlob, req.dedupBlob, req.lastApplied, req.logHash);
+  opsSinceSnapshot_ = 0;
+  synced_ = true;
+  if (isTail()) scheduleAck(lastApplied_);
+  LOG("loaded snapshot: lastApplied=%llu keys=%zu, now synced", (unsigned long long)lastApplied_, kv_.size());
+  resp.status = Status::OK;
+  return resp;
+}
+
 WaitCommitResp ChainNode::onWaitCommit(const WaitCommitReq& req) {
   WaitCommitResp resp;
   {
     std::lock_guard<std::mutex> g(mu_);
+    if (!synced_) {
+      resp.reply.status = Status::ERR_RETRY;
+      return resp;
+    }
     if (!isTail()) {
       resp.reply.status = Status::ERR_WRONG_SERVER;
       return resp;
@@ -246,36 +323,64 @@ void ChainNode::forwardLoop(const std::atomic<bool>& stop) {
     Op op;
     NodeAddr succ;
     uint64_t viewNum;
+    bool transfer = false;
+    TransferReq tr;
     {
       std::unique_lock<std::mutex> lk(mu_);
-      outCv_.wait_for(lk, std::chrono::milliseconds(100), [&] { return !outQueue_.empty() || stop; });
+      outCv_.wait_for(lk, std::chrono::milliseconds(100),
+                      [&] { return !outQueue_.empty() || needTransfer_ || stop; });
       if (stop) break;
-      if (outQueue_.empty()) continue;
       int s = view_.successorOf(id_);
       if (s < 0) {
         outQueue_.clear();
+        needTransfer_ = false;
         continue;
       }
-      op = outQueue_.front();
       succ = cfg_.node(s).addr;
       viewNum = view_.num;
+      if (needTransfer_) {
+        transfer = true;
+        tr.viewNum = viewNum;
+        tr.lastApplied = lastApplied_;
+        tr.kvBlob = kv_.serialize();
+        tr.dedupBlob = dedup_.serialize();
+        tr.logHash = logHash_;
+        while (!outQueue_.empty() && outQueue_.front().opIndex <= tr.lastApplied) outQueue_.pop_front();
+      } else {
+        if (outQueue_.empty()) continue;
+        op = outQueue_.front();
+      }
     }
 
-    ForwardReq req;
-    req.viewNum = viewNum;
-    req.op = op;
-    ForwardResp resp;
-    bool sent = rpc_.call(succ, req, resp, cfg_.rpcTimeoutMs());
-    bool ok = sent && resp.status == Status::OK;
-    int waitMs = sent ? 5 : 50;
-
-    if (ok) {
-      std::lock_guard<std::mutex> g(mu_);
-      if (!outQueue_.empty() && outQueue_.front().opIndex == op.opIndex) outQueue_.pop_front();
+    bool sent;
+    bool ok;
+    if (transfer) {
+      TransferResp tresp;
+      sent = rpc_.call(succ, tr, tresp, 5000);
+      ok = sent && tresp.status == Status::OK;
+      if (ok) {
+        std::lock_guard<std::mutex> g(mu_);
+        if (view_.num == viewNum) needTransfer_ = false;
+        LOG("sent snapshot to node %d: lastApplied=%llu", (int)succ.id, (unsigned long long)tr.lastApplied);
+        continue;
+      }
     } else {
-      std::unique_lock<std::mutex> lk(mu_);
-      outCv_.wait_for(lk, std::chrono::milliseconds(waitMs), [&] { return view_.num != viewNum || stop; });
+      ForwardReq req;
+      req.viewNum = viewNum;
+      req.op = op;
+      ForwardResp resp;
+      sent = rpc_.call(succ, req, resp, cfg_.rpcTimeoutMs());
+      ok = sent && resp.status == Status::OK;
+      if (ok) {
+        std::lock_guard<std::mutex> g(mu_);
+        if (!outQueue_.empty() && outQueue_.front().opIndex == op.opIndex) outQueue_.pop_front();
+        continue;
+      }
     }
+
+    int waitMs = sent ? 5 : 50;
+    std::unique_lock<std::mutex> lk(mu_);
+    outCv_.wait_for(lk, std::chrono::milliseconds(waitMs), [&] { return view_.num != viewNum || stop; });
   }
 }
 
@@ -305,12 +410,12 @@ void ChainNode::ackLoop(const std::atomic<bool>& stop) {
     AckResp resp;
     bool sent = rpc_.call(pred, req, resp, cfg_.rpcTimeoutMs());
     bool ok = sent && resp.status == Status::OK;
-    int waitMs = sent ? 5 : 50;
 
     if (ok) {
       std::lock_guard<std::mutex> g(mu_);
       if (n > ackSent_) ackSent_ = n;
     } else {
+      int waitMs = sent ? 5 : 50;
       std::unique_lock<std::mutex> lk(mu_);
       ackCv_.wait_for(lk, std::chrono::milliseconds(waitMs), [&] { return view_.num != viewNum || stop; });
     }
@@ -367,6 +472,7 @@ void ChainNode::run(const std::atomic<bool>& stop) {
   srv_->handle<ForwardReq, ForwardResp>([this](const ForwardReq& r) { return onForward(r); });
   srv_->handle<AckReq, AckResp>([this](const AckReq& r) { return onAck(r); });
   srv_->handle<NewViewReq, NewViewResp>([this](const NewViewReq& r) { return onNewView(r); });
+  srv_->handle<TransferReq, TransferResp>([this](const TransferReq& r) { return onTransfer(r); });
   srv_->handle<DumpReq, DumpResp>([this](const DumpReq& r) { return onDump(r); });
 
   srv_->start();
@@ -383,20 +489,6 @@ void ChainNode::run(const std::atomic<bool>& stop) {
   pinger.join();
   srv_->stop();
   LOG("shutting down");
-}
-
-void ChainNode::mixLog(const Op& op) {
-  std::string entry = std::to_string(logHash_) + "|" + std::to_string(op.opIndex) + "|" +
-                      std::to_string(op.clientId) + "|" + std::to_string(op.seq) + "|" + opName(op.type) +
-                      "|" + op.key + "|" + op.value;
-  logHash_ = fnv1a(entry);
-}
-
-void ChainNode::maybeSnapshot() {
-  if (snapshotEvery_ == 0 || ++opsSinceSnapshot_ < snapshotEvery_) return;
-  storage_.writeSnapshot(kv_.serialize(), dedup_.serialize(), lastApplied_, logHash_);
-  opsSinceSnapshot_ = 0;
-  LOG("snapshot at index %llu (%zu keys)", (unsigned long long)lastApplied_, kv_.size());
 }
 
 }
