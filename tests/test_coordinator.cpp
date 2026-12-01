@@ -119,3 +119,45 @@ TEST(coord_reconfig_refused) {
   QueryReq q; q.shard = 0;
   CHECK_EQ(c.onQuery(q).view.num, 1u);
 }
+
+static const char* kConfSpare = R"(
+shards 2
+coordinator 0 hostA 21000
+server 1 shard 0 hostB 21001
+server 2 shard 0 hostC 21002
+server 3 shard 0 hostD 21003
+server 4 shard 1 hostB 21004
+spare  5 shard 0 hostE 21005
+)";
+
+static ReconfigResp joinNode(Coordinator& c, int shard, int id) {
+  ReconfigReq r;
+  r.shard = shard;
+  r.kind = ReconfigKind::JOIN;
+  r.nodeId = id;
+  return c.onReconfig(r);
+}
+
+TEST(coord_reconfig_join_at_tail) {
+  Config cfg = Config::fromString(kConfSpare);
+  Coordinator c(cfg, 0);
+  CHECK(failNode(c, 0, 2).status == Status::OK);
+  ReconfigResp r = joinNode(c, 0, 5);
+  CHECK(r.status == Status::OK);
+  CHECK_EQ(r.view.num, 3u);
+  CHECK((r.view.chain == std::vector<int>{1, 3, 5}));
+  r = joinNode(c, 0, 2);
+  CHECK(r.status == Status::OK);
+  CHECK_EQ(r.view.num, 4u);
+  CHECK((r.view.chain == std::vector<int>{1, 3, 5, 2}));
+}
+
+TEST(coord_reconfig_join_refused) {
+  Config cfg = Config::fromString(kConfSpare);
+  Coordinator c(cfg, 0);
+  CHECK(joinNode(c, 0, 1).status == Status::ERR_BAD_REQUEST);
+  CHECK(joinNode(c, 0, 9).status == Status::ERR_BAD_REQUEST);
+  CHECK(joinNode(c, 0, 4).status == Status::ERR_BAD_REQUEST);
+  QueryReq q; q.shard = 0;
+  CHECK_EQ(c.onQuery(q).view.num, 1u);
+}

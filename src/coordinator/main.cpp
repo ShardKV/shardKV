@@ -48,7 +48,7 @@ int main(int argc, char** argv) {
         LOG("reconfig shard %d node %d refused: %s", r.shard, r.nodeId, statusName(resp.status));
         return resp;
       }
-      LOG("reconfig shard %d: removed node %d, view %llu chain (head..tail): %s", r.shard, r.nodeId,
+      LOG("reconfig shard %d: %s node %d, view %llu chain (head..tail): %s", r.shard, r.kind == ReconfigKind::JOIN ? "added" : "removed", r.nodeId,
           (unsigned long long)resp.view.num, joinIds(resp.view.chain).c_str());
       NewViewReq nv;
       nv.view = resp.view;

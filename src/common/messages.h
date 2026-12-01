@@ -153,6 +153,7 @@ struct TransferReq {
   uint64_t lastApplied = 0;
   std::string kvBlob;
   std::string dedupBlob;
+  uint64_t logHash = 0;
   void encode(Writer& w) const;
   static TransferReq decode(Reader& r);
 };
