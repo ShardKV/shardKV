@@ -1,0 +1,16 @@
+run 1:
+ops per shard: 0=5000
+T1 PASS 5000 ops
+run 2:
+ops per shard: 0=5000
+T1 PASS 5000 ops
+run 3:
+ops per shard: 0=5000
+T1 PASS 5000 ops
+run 4:
+ops per shard: 0=5000
+T1 PASS 5000 ops
+run 5:
+ops per shard: 0=5000
+T1 PASS 5000 ops
+T1: 5/5 runs passed
