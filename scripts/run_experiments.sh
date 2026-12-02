@@ -5,7 +5,7 @@ QUICK=0
 [[ "${2:-}" == "--quick" ]] && QUICK=1
 
 COORD_HOST=linux-075
-SERVER_HOSTS=(linux-076 linux-077 linux-078 linux-071 linux-072 linux-073 linux-074 linux-081 linux-082)
+SERVER_HOSTS=(linux-076 linux-077 linux-078 linux-071 linux-072 linux-073 linux-074 linux-081 linux-082 linux-083 linux-084 linux-085)
 CLIENT_HOSTS=(linux-079 linux-080)
 DOMAIN=khoury.northeastern.edu
 PORT_BASE=22000

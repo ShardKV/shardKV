@@ -28,9 +28,8 @@ class CommitWaiters {
   void failAll();
 
  private:
-  struct Slot { int waiters = 0; bool done = false; bool failed = false; Reply reply; };
+  struct Slot { int waiters = 0; bool done = false; bool failed = false; Reply reply; std::condition_variable cv; };
   std::mutex mu_;
-  std::condition_variable cv_;
   std::map<std::pair<uint64_t, uint64_t>, Slot> slots_;
 };
 
