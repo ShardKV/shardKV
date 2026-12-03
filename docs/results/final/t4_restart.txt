@@ -1,0 +1,68 @@
+run 1 (restart: fail node 2, join node 2):
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  started server 2 on linux-077.khoury.northeastern.edu
+  join 2: OK, shard 0 view 3 chain (head..tail): 1 3 2 
+  ops=95582 errors=0 throughput=3823 ops/s p50=1269 us p99=4870 us
+    node 1 shard 0  view=3 lastApplied=47749 state=aedf30e92f347c84 log=ed20fb28ed71d19d keys=1000 pending=0
+    node 3 shard 0  view=3 lastApplied=47749 state=aedf30e92f347c84 log=ed20fb28ed71d19d keys=1000 pending=0
+    node 2 shard 0  view=3 lastApplied=47749 state=aedf30e92f347c84 log=ed20fb28ed71d19d keys=1000 pending=0
+  shard 0: CONSISTENT (view 3, chain 1 3 2 )
+  kill: rows=95582 keys=1000 acked_writes=47749 clients=8 client_gap_ms_mean=172.1 client_gap_ms_max=175.5
+  kill: T3 PASS
+  join: rows=95582 keys=1000 acked_writes=47749 clients=8 client_gap_ms_mean=14.1 client_gap_ms_max=15.7
+  join: T3 PASS
+run 2 (restart: fail node 2, join node 2):
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  started server 2 on linux-077.khoury.northeastern.edu
+  join 2: OK, shard 0 view 3 chain (head..tail): 1 3 2 
+  ops=96595 errors=0 throughput=3863 ops/s p50=612 us p99=4861 us
+    node 1 shard 0  view=3 lastApplied=47997 state=a5b584e3b68a6589 log=ca4444f2978dcbd0 keys=1000 pending=0
+    node 3 shard 0  view=3 lastApplied=47997 state=a5b584e3b68a6589 log=ca4444f2978dcbd0 keys=1000 pending=0
+    node 2 shard 0  view=3 lastApplied=47997 state=a5b584e3b68a6589 log=ca4444f2978dcbd0 keys=1000 pending=0
+  shard 0: CONSISTENT (view 3, chain 1 3 2 )
+  kill: rows=96595 keys=1000 acked_writes=47997 clients=8 client_gap_ms_mean=177.6 client_gap_ms_max=180.7
+  kill: T3 PASS
+  join: rows=96595 keys=1000 acked_writes=47997 clients=8 client_gap_ms_mean=23.6 client_gap_ms_max=28.2
+  join: T3 PASS
+run 3 (restart: fail node 2, join node 2):
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  started server 2 on linux-077.khoury.northeastern.edu
+  join 2: OK, shard 0 view 3 chain (head..tail): 1 3 2 
+  ops=94561 errors=0 throughput=3782 ops/s p50=695 us p99=4959 us
+    node 1 shard 0  view=3 lastApplied=47172 state=b49f3f6169b9193d log=e26f58c4c549f9f4 keys=1000 pending=0
+    node 3 shard 0  view=3 lastApplied=47172 state=b49f3f6169b9193d log=e26f58c4c549f9f4 keys=1000 pending=0
+    node 2 shard 0  view=3 lastApplied=47172 state=b49f3f6169b9193d log=e26f58c4c549f9f4 keys=1000 pending=0
+  shard 0: CONSISTENT (view 3, chain 1 3 2 )
+  kill: rows=94561 keys=1000 acked_writes=47172 clients=8 client_gap_ms_mean=174.4 client_gap_ms_max=176.0
+  kill: T3 PASS
+  join: rows=94561 keys=1000 acked_writes=47172 clients=8 client_gap_ms_mean=14.4 client_gap_ms_max=16.0
+  join: T3 PASS
+run 4 (restart: fail node 2, join node 2):
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  started server 2 on linux-077.khoury.northeastern.edu
+  join 2: OK, shard 0 view 3 chain (head..tail): 1 3 2 
+  ops=93520 errors=0 throughput=3740 ops/s p50=2419 us p99=4954 us
+    node 1 shard 0  view=3 lastApplied=46833 state=f3f2612f21769a9c log=276eb63115f73e70 keys=1000 pending=0
+    node 3 shard 0  view=3 lastApplied=46833 state=f3f2612f21769a9c log=276eb63115f73e70 keys=1000 pending=0
+    node 2 shard 0  view=3 lastApplied=46833 state=f3f2612f21769a9c log=276eb63115f73e70 keys=1000 pending=0
+  shard 0: CONSISTENT (view 3, chain 1 3 2 )
+  kill: rows=93520 keys=1000 acked_writes=46833 clients=8 client_gap_ms_mean=172.3 client_gap_ms_max=174.7
+  kill: T3 PASS
+  join: rows=93520 keys=1000 acked_writes=46833 clients=8 client_gap_ms_mean=13.9 client_gap_ms_max=15.7
+  join: T3 PASS
+run 5 (restart: fail node 2, join node 2):
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  started server 2 on linux-077.khoury.northeastern.edu
+  join 2: OK, shard 0 view 3 chain (head..tail): 1 3 2 
+  ops=94517 errors=0 throughput=3780 ops/s p50=2570 us p99=4889 us
+    node 1 shard 0  view=3 lastApplied=47449 state=a174719e33d56cd1 log=1fcb70000da126b9 keys=1000 pending=0
+    node 3 shard 0  view=3 lastApplied=47449 state=a174719e33d56cd1 log=1fcb70000da126b9 keys=1000 pending=0
+    node 2 shard 0  view=3 lastApplied=47449 state=a174719e33d56cd1 log=1fcb70000da126b9 keys=1000 pending=0
+  shard 0: CONSISTENT (view 3, chain 1 3 2 )
+  kill: rows=94517 keys=1000 acked_writes=47449 clients=8 client_gap_ms_mean=172.8 client_gap_ms_max=174.8
+  kill: T3 PASS
+  join: rows=94517 keys=1000 acked_writes=47449 clients=8 client_gap_ms_mean=19.3 client_gap_ms_max=25.2
+  join: T3 PASS
+T4 restart: 5/5 runs passed
+worst client gap around the kill (ms): mean 176.3 max 180.7
+worst client gap around the join (ms): mean 20.2 max 28.2

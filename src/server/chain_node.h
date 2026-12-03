@@ -60,6 +60,7 @@ class ChainNode {
   uint64_t logHash_ = 0;
   uint64_t opsSinceSnapshot_ = 0;
   uint64_t snapshotEvery_ = 20000;
+  bool logOps_ = true;
   std::map<uint64_t, Op> pending_;
   std::deque<Op> outQueue_;
   std::condition_variable outCv_;

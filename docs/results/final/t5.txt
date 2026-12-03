@@ -1,0 +1,87 @@
+run 1:
+  killed all servers (tail first): 1 2 3
+  after restart:   node 1 shard 0  view=1 lastApplied=9759 state=3efd0d5f6fa14d5e log=436bc5e34e9fae35 keys=1000 pending=0
+  after restart:   node 2 shard 0  view=1 lastApplied=9759 state=3efd0d5f6fa14d5e log=436bc5e34e9fae35 keys=1000 pending=0
+  after restart:   node 3 shard 0  view=1 lastApplied=9752 state=7a803f264f7a41b2 log=8b316fe60e0b7ee0 keys=1000 pending=0
+  chosen node: 1
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  fail 3: OK, shard 0 view 3 chain (head..tail): 1 
+  join 2: OK, shard 0 view 4 chain (head..tail): 1 2 
+  join 3: OK, shard 0 view 5 chain (head..tail): 1 2 3 
+  ops=81558 errors=0 throughput=3262 ops/s p50=784 us p99=4996 us
+    node 1 shard 0  view=5 lastApplied=40700 state=71b177b1f997c177 log=ac1faea23f39484b keys=1000 pending=0
+    node 2 shard 0  view=5 lastApplied=40700 state=71b177b1f997c177 log=ac1faea23f39484b keys=1000 pending=0
+    node 3 shard 0  view=5 lastApplied=40700 state=71b177b1f997c177 log=ac1faea23f39484b keys=1000 pending=0
+  shard 0: CONSISTENT (view 5, chain 1 2 3 )
+  rows=81558 keys=1000 acked_writes=40700 clients=8 client_gap_ms_mean=3342.8 client_gap_ms_max=3344.0
+  T3 PASS
+run 2:
+  killed all servers (tail first): 1 2 3
+  after restart:   node 1 shard 0  view=1 lastApplied=9365 state=115c078352900350 log=7818e0b0f3bfbb64 keys=1000 pending=0
+  after restart:   node 2 shard 0  view=1 lastApplied=9365 state=115c078352900350 log=7818e0b0f3bfbb64 keys=1000 pending=0
+  after restart:   node 3 shard 0  view=1 lastApplied=9357 state=001c61a4d26040e1 log=4242e7f7c5db4e93 keys=1000 pending=0
+  chosen node: 1
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  fail 3: OK, shard 0 view 3 chain (head..tail): 1 
+  join 2: OK, shard 0 view 4 chain (head..tail): 1 2 
+  join 3: OK, shard 0 view 5 chain (head..tail): 1 2 3 
+  ops=80151 errors=0 throughput=3206 ops/s p50=785 us p99=4953 us
+    node 1 shard 0  view=5 lastApplied=39986 state=10897eea0d6d8e96 log=afa12d50a35210b7 keys=1000 pending=0
+    node 2 shard 0  view=5 lastApplied=39986 state=10897eea0d6d8e96 log=afa12d50a35210b7 keys=1000 pending=0
+    node 3 shard 0  view=5 lastApplied=39986 state=10897eea0d6d8e96 log=afa12d50a35210b7 keys=1000 pending=0
+  shard 0: CONSISTENT (view 5, chain 1 2 3 )
+  rows=80151 keys=1000 acked_writes=39986 clients=8 client_gap_ms_mean=3548.7 client_gap_ms_max=3550.8
+  T3 PASS
+run 3:
+  killed all servers (tail first): 1 2 3
+  after restart:   node 1 shard 0  view=1 lastApplied=9725 state=4002b40ec81d976b log=bf6fc1db202058c4 keys=1000 pending=0
+  after restart:   node 2 shard 0  view=1 lastApplied=9725 state=4002b40ec81d976b log=bf6fc1db202058c4 keys=1000 pending=0
+  after restart:   node 3 shard 0  view=1 lastApplied=9718 state=d5537e7ff3a75324 log=b9cc410a97e1b493 keys=1000 pending=0
+  chosen node: 1
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  fail 3: OK, shard 0 view 3 chain (head..tail): 1 
+  join 2: OK, shard 0 view 4 chain (head..tail): 1 2 
+  join 3: OK, shard 0 view 5 chain (head..tail): 1 2 3 
+  ops=82648 errors=0 throughput=3306 ops/s p50=1623 us p99=4879 us
+    node 1 shard 0  view=5 lastApplied=41308 state=80191b90d082f661 log=9dc2b03ff8809caf keys=1000 pending=0
+    node 2 shard 0  view=5 lastApplied=41308 state=80191b90d082f661 log=9dc2b03ff8809caf keys=1000 pending=0
+    node 3 shard 0  view=5 lastApplied=41308 state=80191b90d082f661 log=9dc2b03ff8809caf keys=1000 pending=0
+  shard 0: CONSISTENT (view 5, chain 1 2 3 )
+  rows=82648 keys=1000 acked_writes=41308 clients=8 client_gap_ms_mean=3346.7 client_gap_ms_max=3348.6
+  T3 PASS
+run 4:
+  killed all servers (tail first): 1 2 3
+  after restart:   node 1 shard 0  view=1 lastApplied=9588 state=6c0e00c80d63b21b log=d4ad481d586bb0cc keys=1000 pending=0
+  after restart:   node 2 shard 0  view=1 lastApplied=9588 state=6c0e00c80d63b21b log=d4ad481d586bb0cc keys=1000 pending=0
+  after restart:   node 3 shard 0  view=1 lastApplied=9581 state=6e7a4108b580b8e7 log=07c87c331a6642bd keys=1000 pending=0
+  chosen node: 1
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  fail 3: OK, shard 0 view 3 chain (head..tail): 1 
+  join 2: OK, shard 0 view 4 chain (head..tail): 1 2 
+  join 3: OK, shard 0 view 5 chain (head..tail): 1 2 3 
+  ops=81555 errors=0 throughput=3262 ops/s p50=1995 us p99=4920 us
+    node 1 shard 0  view=5 lastApplied=40776 state=450f3b3e7db74179 log=ebe181a56f3cdd6f keys=1000 pending=0
+    node 2 shard 0  view=5 lastApplied=40776 state=450f3b3e7db74179 log=ebe181a56f3cdd6f keys=1000 pending=0
+    node 3 shard 0  view=5 lastApplied=40776 state=450f3b3e7db74179 log=ebe181a56f3cdd6f keys=1000 pending=0
+  shard 0: CONSISTENT (view 5, chain 1 2 3 )
+  rows=81555 keys=1000 acked_writes=40776 clients=8 client_gap_ms_mean=3549.1 client_gap_ms_max=3556.8
+  T3 PASS
+run 5:
+  killed all servers (tail first): 1 2 3
+  after restart:   node 1 shard 0  view=1 lastApplied=10087 state=be7a122f75161b14 log=a06bd0e008cdc9c1 keys=1000 pending=0
+  after restart:   node 2 shard 0  view=1 lastApplied=10087 state=be7a122f75161b14 log=a06bd0e008cdc9c1 keys=1000 pending=0
+  after restart:   node 3 shard 0  view=1 lastApplied=10080 state=2b618fdaa533f68f log=d392f52ebac89841 keys=1000 pending=0
+  chosen node: 1
+  fail 2: OK, shard 0 view 2 chain (head..tail): 1 3 
+  fail 3: OK, shard 0 view 3 chain (head..tail): 1 
+  join 2: OK, shard 0 view 4 chain (head..tail): 1 2 
+  join 3: OK, shard 0 view 5 chain (head..tail): 1 2 3 
+  ops=83146 errors=0 throughput=3325 ops/s p50=2454 us p99=4774 us
+    node 1 shard 0  view=5 lastApplied=41677 state=a7459282bbe58d0e log=83bc9f206666eb74 keys=1000 pending=0
+    node 2 shard 0  view=5 lastApplied=41677 state=a7459282bbe58d0e log=83bc9f206666eb74 keys=1000 pending=0
+    node 3 shard 0  view=5 lastApplied=41677 state=a7459282bbe58d0e log=83bc9f206666eb74 keys=1000 pending=0
+  shard 0: CONSISTENT (view 5, chain 1 2 3 )
+  rows=83146 keys=1000 acked_writes=41677 clients=8 client_gap_ms_mean=3348.0 client_gap_ms_max=3351.8
+  T3 PASS
+T5: 5/5 runs passed
+worst client outage per run (ms): mean 3430.4 max 3556.8

@@ -30,6 +30,7 @@ ChainNode::ChainNode(int id, const Config& cfg, Storage& storage)
     : id_(id), shard_(cfg.node(id).shard), cfg_(cfg), storage_(storage) {
   view_.shard = shard_;
   snapshotEvery_ = static_cast<uint64_t>(cfg.intOption("snapshot_every", 20000));
+  logOps_ = cfg.intOption("log_ops", 1) != 0;
 }
 
 Reply ChainNode::applyOp(const Op& op) {
@@ -204,7 +205,7 @@ ClientResp ChainNode::onClient(const ClientReq& req) {
   Reply rep = applyOp(op);
   passOn(op, rep);
 
-  LOG("%s key=%s idx=%llu client=%llu seq=%llu -> ACCEPTED (%s)", opName(op.type), op.key.c_str(),
+  if (logOps_) LOG("%s key=%s idx=%llu client=%llu seq=%llu -> ACCEPTED (%s)", opName(op.type), op.key.c_str(),
       (unsigned long long)op.opIndex, (unsigned long long)op.clientId, (unsigned long long)op.seq,
       statusName(rep.status));
   resp.reply.status = Status::ACCEPTED;
@@ -233,7 +234,7 @@ ForwardResp ChainNode::onForward(const ForwardReq& req) {
   }
   Reply rep = applyOp(op);
   passOn(op, rep);
-  LOG("FWD %s key=%s idx=%llu -> applied (%s)", opName(op.type), op.key.c_str(), (unsigned long long)op.opIndex,
+  if (logOps_) LOG("FWD %s key=%s idx=%llu -> applied (%s)", opName(op.type), op.key.c_str(), (unsigned long long)op.opIndex,
       statusName(rep.status));
   resp.status = Status::OK;
   return resp;

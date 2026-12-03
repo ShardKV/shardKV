@@ -130,7 +130,7 @@ void RpcServer::pollerLoop() {
           if (idle_[j] == fd) { idle_[j] = idle_.back(); idle_.pop_back(); break; }
         jobs_.push_back(fd);
       }
-      jobCv_.notify_all();
+      for (size_t i = 0; i < ready.size(); i++) jobCv_.notify_one();
     }
   }
 }
