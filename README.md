@@ -1,96 +1,178 @@
-# ShardKV — Sharded, Chain-Replicated Key-Value Store
+# ShardKV: a sharded, chain-replicated key-value store
 
-CS 6650 final project, Team 4: Ankita Mandalam, Agilan Balaraman.
+CS 6650 final project, Team 4. ShardKV stores keys in K static shards (FNV-1a hash). Each shard is a chain of servers (head → middle → tail): writes enter at the head and travel down the chain, the tail replies once a write is committed, and reads are served by the tail. A coordinator holds each shard's chain and reconfigures it on failures and joins. Every server keeps a write-ahead log (WAL) with snapshots on its local disk, so data survives crashes. Design decisions are in `docs/DESIGN.md`.
 
-Keys are split into K static shards with FNV-1a. Each shard is replicated by a
-chain of servers: writes enter at the **head**, propagate in order, and are
-committed at the **tail**, which replies to the client; reads are served only by
-the tail. A coordinator owns each shard's chain configuration (the view).
+Everything below runs on the **Khoury Linux cluster**. Commands are run from the project folder unless stated otherwise.
 
-## Build and test
+## 1. Requirements
+
+All of these are already installed on Khoury Linux hosts:
+
+- g++ with C++17 support (tested with GCC 8.5.0), GNU make, bash
+- ssh between Khoury hosts (passwordless, set up in step 2.2)
+- Python 3 with matplotlib (only for the plots; tested with matplotlib 3.3.4)
+
+No third-party C++ libraries are used: only the C++17 standard library and POSIX sockets and threads.
+
+## 2. Setup from scratch
+
+### 2.1 Copy the code to Khoury
+
+The project must live in your **home directory**, which is shared (NFS) by all Khoury hosts, so every host sees the same binaries and scripts.
 
 ```bash
-make            # release build -> build/
-make test       # unit tests (codec, messages, config, transport)
-make debug      # AddressSanitizer + UBSan -> build-debug/   (use while developing)
-make tsan       # ThreadSanitizer          -> build-tsan/    (data races)
+ssh <your-username>@login.khoury.northeastern.edu
+ssh linux-075.khoury.northeastern.edu
+mkdir -p ~/cs6650 && cd ~/cs6650
+unzip shardkv.zip
+cd shardkv
 ```
 
-Requires g++ with C++17 (`g++ --version`). If unavailable: `make STD=c++14`.
+(Copy the zip to Khoury first, for example with `scp shardkv.zip <your-username>@login.khoury.northeastern.edu:~/cs6650/` from your own machine.)
 
-## Run
+### 2.2 Passwordless ssh between Khoury hosts
+
+The scripts start servers on several hosts over ssh, so ssh must not ask for a password or a host-key confirmation.
 
 ```bash
-# Everything on one machine:
-scripts/start_cluster.sh cluster.local.conf
-./build/echo_client --config cluster.local.conf          # every node reachable?
-./build/echo_client --config cluster.local.conf --to 1 --count 2000 --threads 4
-scripts/stop_cluster.sh cluster.local.conf
-
-# Across Khoury hosts:
-cp cluster.conf.example cluster.conf      # edit hosts and YOUR port range
-scripts/check_env.sh cluster.conf         # compiler, ssh, /tmp, shared repo
-scripts/start_cluster.sh cluster.conf
-./build/echo_client --config cluster.conf
-scripts/kill_node.sh cluster.conf 2       # kill -9 one server, confirm it stopped
-scripts/start_node.sh cluster.conf 2      # start it (or a spare) again
-scripts/collect_logs.sh cluster.conf      # gather logs into ./logs/<timestamp>/
-scripts/stop_cluster.sh cluster.conf
+ls ~/.ssh/id_ed25519 || ssh-keygen -t ed25519 -N "" -f ~/.ssh/id_ed25519
+cat ~/.ssh/id_ed25519.pub >> ~/.ssh/authorized_keys
+chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys
+for n in 071 072 073 074 075 076 077 078 079 080 081 082 083 084 085; do
+  ssh -o StrictHostKeyChecking=accept-new -o BatchMode=yes linux-$n.khoury.northeastern.edu hostname
+done
 ```
 
-Logs and data live on each host's local disk in `/tmp/shardkv-$USER/`
-(never NFS: fsync on NFS is slow and unpredictable).
+Each host should print its name with no prompt. If a host fails, pick a different free host in section 3.
 
-## Layout
+### 2.3 Build and run the unit tests
 
-| Path | Contents | Owner |
-|---|---|---|
-| `src/common/types.*` | Op, Reply, View, NodeAddr, Status | Ankita |
-| `src/common/codec.*` | byte encoding, framing, socket frame I/O | Ankita |
-| `src/common/messages.*` | every RPC message + pack/unpack | Agilan |
-| `src/common/config.*` | cluster.conf parser, FNV-1a, shardOf | Ankita |
-| `src/common/log.*` | thread-safe logging | Agilan |
-| `src/transport/rpc_client.*`, `fault.*` | pooled RPC client, fault injection table | Ankita |
-| `src/transport/rpc_server.*` | poller + worker-pool RPC server | Agilan |
-| `src/coordinator/` | coordinator (views, ping, query, reconfig) | Ankita (week 2–3) |
-| `src/server/` | chain node (forwarding, acks, pending list) | Ankita (week 2–3) |
-| `src/server/commit_waiters.*` | tail: clients waiting for their write to commit | Agilan (week 2) |
-| `src/kv/` | KVStore, Dedup | Agilan (week 2) |
-| `src/storage/` | WAL, snapshots, recovery | Agilan (week 2) |
-| `src/client/` | client library | Agilan (week 2) |
-| `scripts/` | cluster control, environment check | Agilan |
-| `tests/` | unit tests | owner of the module under test |
+```bash
+make
+make test
+```
 
-## Wire format
+`make test` must end with `59 passed, 0 failed`. Always run `make` before `make test` (`make test` builds only the test binary). Optional AddressSanitizer build: `make debug && ./build-debug/unit_tests`.
 
-Every message is a frame: `[u32 len][u8 type][u64 reqId][payload]`, big-endian,
-strings as `[u32 len][bytes]`. A reply carries its request's `reqId`.
-Message types are listed in `src/common/codec.h`, fields in `src/common/messages.h`.
+## 3. Hosts and ports: change these if you are not the original author
 
-## Design decisions (fixed — change only by agreement)
+The configs in this folder use our hosts (`linux-071` to `linux-085`) and our port range **22000–22099**. Ports are per host, so if another user runs ShardKV on the same hosts, use a different range.
 
-1. **Client replies:** the **tail** replies to the client (professor's feedback;
-   this is the difference from PA3's client-driven chain replication).
-   A PUT/DEL goes to the head, which replies `ACCEPTED` once the op is applied,
-   logged and queued for forwarding. The client then sends `WaitCommit(clientId, seq)`
-   to the tail, which replies when it applies the op, or at once from its dedup
-   table. On timeout the client refreshes the view, resends to the head with the
-   same seq, and waits at the tail again. Acks travel back up the chain only to
-   clear pending lists.
-2. **Forwarding:** each node has one outbound queue and one forwarding thread,
-   so ops leave in `opIndex` order.
-3. **Operation indexes** start at 1 and are assigned only by the head.
-4. **Ordering:** a node applies forwarded ops strictly in `opIndex` order;
-   early ones are rejected and the sender resends in order, already-applied ones are acknowledged as OK (makes resends safe).
-5. **Locks:** never hold a lock while making a network call.
-6. **Timeouts:** RPC 500 ms, heartbeat every 100 ms, failure suspected after 1 s
-   (all configurable with `option` lines in cluster.conf).
-7. **Reads:** GET is answered only by the tail; other nodes return `ERR_WRONG_SERVER`.
-8. **Retries:** clients retry with the same `(clientId, seq)`; every node keeps the dedup table.
+**Change the port range** (for example to 23000–23099) in all Khoury configs:
 
-## Git workflow
+```bash
+sed -i -E 's/ 220([0-9][0-9])$/ 230\1/' cluster.*.khoury.conf
+sed -i 's/^PORT_BASE=22000$/PORT_BASE=23000/' scripts/run_experiments.sh
+```
 
-- Branch per task: `ankita/<topic>`, `agilan/<topic>`. Merge to `main` only after
-  the other person reviews it, and only if `make test` passes.
-- Commit your own work under your own name: contributions are graded.
-- Milestone tags: `v0-setup`, `v1-chain`, `v2-failover`, `v3-final`.
+**Change hosts:** edit the host names in the `cluster.*.khoury.conf` files, and the `COORD_HOST`, `SERVER_HOSTS` and `CLIENT_HOSTS` lines at the top of `scripts/run_experiments.sh`. Check that hosts are free with `uptime` (load near 0).
+
+**Check the environment** (every host reachable, binaries visible, ports free):
+
+```bash
+scripts/check_env.sh cluster.t2.khoury.conf
+```
+
+### Config file format
+
+```
+shards 1
+coordinator 0 linux-075.khoury.northeastern.edu 22000
+server 1 shard 0 linux-076.khoury.northeastern.edu 22001
+server 2 shard 0 linux-077.khoury.northeastern.edu 22002
+server 3 shard 0 linux-078.khoury.northeastern.edu 22003
+spare  4 shard 0 linux-079.khoury.northeastern.edu 22004
+option fsync 1
+```
+
+Servers of a shard form its chain in the order listed (first is the head). Options: `fsync` (1 = flush the WAL on every write, default 1), `log_ops` (per-operation log lines, default 1), `snapshot_every` (default 20000), `server_threads` (default 64).
+
+| Config | Use |
+| --- | --- |
+| `cluster.t1x2.khoury.conf` | 2 shards, 1 server each (T1 routing) |
+| `cluster.t2.khoury.conf` | 1 shard, 3-node chain (T1–T3, T5, T6) |
+| `cluster.t4.khoury.conf` | 3-node chain plus a spare (T4) |
+| `cluster.*.local.conf` | the same layouts on one machine, for development |
+
+## 4. Running the system by hand
+
+```bash
+scripts/start_cluster.sh cluster.t2.khoury.conf --fresh
+./build/kvcli --config cluster.t2.khoury.conf --put apple --value red
+./build/kvcli --config cluster.t2.khoury.conf --get apple
+./build/kvcli --config cluster.t2.khoury.conf --del apple
+./build/kvctl --config cluster.t2.khoury.conf --check
+scripts/stop_cluster.sh cluster.t2.khoury.conf
+```
+
+- `--fresh` wipes the servers' data directories first; without it, servers recover their previous data from their WALs.
+- `kvctl --check` prints every node's last applied index, state hash and log hash, and reports `CONSISTENT` if all replicas are identical. Other `kvctl` actions: `--dump`, `--fail <id>` (remove a stopped node), `--join <id>` (add a node at the tail).
+- Logs: `/tmp/shardkv-$USER/logs/node<ID>.log` on each host; `scripts/collect_logs.sh <conf> <name>` gathers them.
+- Data: `/tmp/shardkv-$USER/data/node<ID>/` on each host (local disk, not NFS).
+
+## 5. Correctness tests T1–T6
+
+Each script starts a fresh cluster for every run, checks the pass condition, and prints `X/Y runs passed` at the end. The results in the report used 20 runs each; 5 runs give a quicker check. Long runs are best started inside `tmux` (`tmux new -s tests`, detach with Ctrl+B then D, reattach with `tmux attach -t tests`).
+
+| Test | Command | About (5 runs) |
+| --- | --- | --- |
+| T1 basic KV and sharding | `scripts/t1_basic.sh cluster.t1x2.khoury.conf 5` | 1 min |
+| T2 replication and ordering | `scripts/t2_replication.sh cluster.t2.khoury.conf 5` | 2 min |
+| T3 failover (head, middle, tail) | `scripts/t3_failover.sh cluster.t2.khoury.conf head 5` (also `middle`, `tail`) | 3 min each |
+| T4 join (spare, restarted node) | `scripts/t4_join.sh cluster.t4.khoury.conf spare 5` (also `restart`) | 3 min each |
+| T5 full-shard restart | `scripts/t5_restart.sh cluster.t2.khoury.conf 5` | 4 min |
+| T6 retry deduplication | `scripts/t6_dedup.sh cluster.t2.khoury.conf live 5` (also `restart`) | 1 min each |
+
+All of them in one go, saving the output:
+
+```bash
+mkdir -p docs/results/rerun
+scripts/t1_basic.sh cluster.t1x2.khoury.conf 5 2>&1 | tee docs/results/rerun/t1.txt
+scripts/t2_replication.sh cluster.t2.khoury.conf 5 2>&1 | tee docs/results/rerun/t2.txt
+for r in head middle tail; do scripts/t3_failover.sh cluster.t2.khoury.conf $r 5 2>&1 | tee docs/results/rerun/t3_$r.txt; done
+for m in spare restart; do scripts/t4_join.sh cluster.t4.khoury.conf $m 5 2>&1 | tee docs/results/rerun/t4_$m.txt; done
+scripts/t5_restart.sh cluster.t2.khoury.conf 5 2>&1 | tee docs/results/rerun/t5.txt
+for m in live restart; do scripts/t6_dedup.sh cluster.t2.khoury.conf $m 5 2>&1 | tee docs/results/rerun/t6_$m.txt; done
+grep -h "runs passed" docs/results/rerun/*.txt
+```
+
+The last line should print ten lines, all `5/5 runs passed`.
+
+## 6. Experiments E1–E3 (distributed, one command)
+
+`scripts/run_experiments.sh` deploys everything itself: it builds the code, checks the hosts, writes each configuration to `experiments/configs/`, and for every run starts a fresh cluster across the server hosts, runs the load generator on the two client hosts in parallel, collects the results over ssh, and stops the cluster. Coordinator: `linux-075`; servers: 12 hosts (`linux-071`–`078` except 075, and `081`–`085`), one server per host; clients: `linux-079` and `linux-080`.
+
+```bash
+tmux new -s exp
+scripts/run_experiments.sh all --quick
+scripts/run_experiments.sh all 2>&1 | tee docs/results/experiments_run.log
+python3 scripts/plot_results.py
+```
+
+- `--quick` runs every setting once for 5 seconds (about 15 minutes) and writes to `docs/results/experiments-quick/`; use it first to check the setup.
+- The full run (30 s runs, 3 repetitions, 117 runs) takes about 80 minutes and writes to `docs/results/experiments/`: `e1.csv`, `e2.csv`, `e3.csv`, `host_load.txt`, and each client's raw result and log in `raw/`. Run one experiment with `scripts/run_experiments.sh e1` (or `e2`, `e3`).
+- `plot_results.py` writes the report's plots to `docs/results/plots/`.
+
+| Experiment | What it varies |
+| --- | --- |
+| E1 performance | 1–32 client threads; 50/50 and 95/5 read/write; uniform and Zipfian keys; 3-node chain, fsync off |
+| E2 scalability | 1, 2, 4 shards (3-node chains), 16 client threads per shard |
+| E3 replication and durability cost | chain length 1, 2, 3; fsync on and off; 1 and 8 client threads; 100% writes |
+
+## 7. Saved results
+
+| Folder | Contents |
+| --- | --- |
+| `docs/results/final/` | Final T1–T6 run on the submitted code |
+| `docs/results/t*_khoury*.txt` | 20-run results for each test, recorded when each test was built |
+| `docs/results/experiments/` | Final E1–E3 results |
+| `docs/results/experiments-before-fix/` | E1–E3 before the two performance fixes, for comparison |
+| `docs/results/plots/` | Plots used in the report |
+
+## 8. Troubleshooting
+
+- **A script stopped half-way:** run `scripts/stop_cluster.sh <conf>` to stop any servers left on the hosts, then rerun.
+- **`bind() failed on port …`:** the port is in use, often by another user; change the port range (section 3).
+- **`Host key verification failed`:** run the host-key loop in section 2.2 for that host.
+- **Results missing right after a run on another host:** NFS caching; the experiment script already avoids it by fetching results over ssh.
+- **Long runs stop when you disconnect:** start them inside `tmux`.
