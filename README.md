@@ -65,6 +65,23 @@ make test
 
 `make test` must end with `59 passed, 0 failed`. Always run `make` before `make test` (`make test` builds only the test binary). Optional AddressSanitizer build: `make debug && ./build-debug/unit_tests`.
 
+## Reproduce everything with one script
+
+After the setup in section 2 (and section 3 if you need different hosts or ports), one script runs every step of this README in order: build and unit tests, environment check, all correctness tests T1 to T6, the experiments, and the plots.
+
+```bash
+tmux new -s repro
+scripts/reproduce.sh quick
+scripts/reproduce.sh full
+```
+
+- `quick` (about 30 minutes): 2 runs of each test and the quick experiment pass. Use it to check that everything works.
+- `full` (about 2 hours): 5 runs of each test, the full experiments (30 s runs, 3 repetitions) and the plots.
+
+The script ends with a summary: one `X/X runs passed` line per test, and the number of experiment runs with errors (expected `0`). All output is saved in `docs/results/reproduce-<date>-<time>/`. Earlier experiment results are kept: each rerun renames the old `e1.csv`, `e2.csv` and `e3.csv` with a timestamp before writing new ones.
+
+Sections 4 to 6 below describe each step on its own.
+
 ## 3. Hosts and ports: change these if you are not the original author
 
 The configs in this folder use our hosts (`linux-071` to `linux-085`) and our port range **22000–22099**. Ports are per host, so if another user runs ShardKV on the same hosts, use a different range.
