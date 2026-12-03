@@ -91,7 +91,14 @@ run_point() {
   "$REPO/scripts/stop_cluster.sh" "$conf" > /dev/null
 }
 
+archive() {
+  local f="$OUT/$1.csv"
+  if [[ -f "$f" ]]; then mv "$f" "$f.$(date +%Y%m%d-%H%M%S)"; fi
+  return 0
+}
+
 run_e1() {
+  archive e1
   local conf mix dist t rep
   conf=$(make_conf e1 1 3 0)
   for mix in 50 5; do
@@ -106,6 +113,7 @@ run_e1() {
 }
 
 run_e2() {
+  archive e2
   local conf shards rep
   for shards in 1 2 4; do
     conf=$(make_conf "e2-s$shards" "$shards" 3 0)
@@ -116,6 +124,7 @@ run_e2() {
 }
 
 run_e3() {
+  archive e3
   local conf chain fs t rep
   for chain in 1 2 3; do
     for fs in 1 0; do
