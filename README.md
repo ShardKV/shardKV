@@ -16,19 +16,30 @@ No third-party C++ libraries are used: only the C++17 standard library and POSIX
 
 ## 2. Setup from scratch
 
-### 2.1 Copy the code to Khoury
+### 2.1 Copy the code to Khoury and unzip it
 
 The project must live in your **home directory**, which is shared (NFS) by all Khoury hosts, so every host sees the same binaries and scripts.
+
+On **your own machine**, copy the submitted zip to Khoury:
+
+```bash
+scp shardkv.zip <your-username>@login.khoury.northeastern.edu:~/
+```
+
+Then log in, move to a cluster host, and unzip:
 
 ```bash
 ssh <your-username>@login.khoury.northeastern.edu
 ssh linux-075.khoury.northeastern.edu
-mkdir -p ~/cs6650 && cd ~/cs6650
+mkdir -p ~/cs6650
+mv ~/shardkv.zip ~/cs6650/
+cd ~/cs6650
 unzip shardkv.zip
 cd shardkv
+ls
 ```
 
-(Copy the zip to Khoury first, for example with `scp shardkv.zip <your-username>@login.khoury.northeastern.edu:~/cs6650/` from your own machine.)
+`ls` should show `Makefile`, `README.md`, `src/`, `scripts/`, `tools/`, `tests/`, `docs/` and the `cluster.*.conf` files. All later commands run from this `shardkv` folder.
 
 ### 2.2 Passwordless ssh between Khoury hosts
 
