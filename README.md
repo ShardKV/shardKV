@@ -1,6 +1,6 @@
 # ShardKV: a sharded, chain-replicated key-value store
 
-CS 6650 final project, Team 4. ShardKV stores keys in K static shards (FNV-1a hash). Each shard is a chain of servers (head → middle → tail): writes enter at the head and travel down the chain, the tail replies once a write is committed, and reads are served by the tail. A coordinator holds each shard's chain and reconfigures it on failures and joins. Every server keeps a write-ahead log (WAL) with snapshots on its local disk, so data survives crashes. Design decisions are in `docs/DESIGN.md`.
+CS 6650 final project, Team 4. ShardKV stores keys in K static shards (FNV-1a hash). Each shard is a chain of servers (head → middle → tail): writes enter at the head and travel down the chain, the tail replies once a write is committed, and reads are served by the tail. A coordinator holds each shard's chain and reconfigures it on failures and joins. Every server keeps a write-ahead log (WAL) with snapshots on its local disk, so data survives crashes.
 
 Everything below runs on the **Khoury Linux cluster**. Commands are run from the project folder unless stated otherwise.
 
