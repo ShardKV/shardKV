@@ -84,7 +84,7 @@ Sections 4 to 6 below describe each step on its own.
 
 ## 3. Hosts and ports: change these if you are not the original author
 
-The configs in this folder use our hosts (`linux-071` to `linux-085`) and our port range **22000–22099**. You only need to change these if a host is down or busy, or if a server fails to start because its port is already in use by another user (the server log then shows `bind() failed on port`).
+The configs in this folder use our hosts (`linux-071` to `linux-085`) and our port range **22000–22099**. You only need to change these if a host is down or busy, or if a server fails to start because its port is already in use by another user (the file `/tmp/shardkv-$USER/logs/node<ID>.out` on that host then shows `bind() failed on port`).
 
 **Change the port range** (for example to 23000–23099) in all Khoury configs:
 
