@@ -84,7 +84,7 @@ Sections 4 to 6 below describe each step on its own.
 
 ## 3. Hosts and ports: change these if you are not the original author
 
-The configs in this folder use our hosts (`linux-071` to `linux-085`) and our port range **22000–22099**. Ports are per host, so if another user runs ShardKV on the same hosts, use a different range.
+The configs in this folder use our hosts (`linux-071` to `linux-085`) and our port range **22000–22099**. You only need to change these if a host is down or busy, or if a server fails to start because its port is already in use by another user (the server log then shows `bind() failed on port`).
 
 **Change the port range** (for example to 23000–23099) in all Khoury configs:
 
@@ -95,7 +95,7 @@ sed -i 's/^PORT_BASE=22000$/PORT_BASE=23000/' scripts/run_experiments.sh
 
 **Change hosts:** edit the host names in the `cluster.*.khoury.conf` files, and the `COORD_HOST`, `SERVER_HOSTS` and `CLIENT_HOSTS` lines at the top of `scripts/run_experiments.sh`. Check that hosts are free with `uptime` (load near 0).
 
-**Check the environment** (every host reachable, binaries visible, ports free):
+**Check the environment** (the compiler, passwordless ssh to every host, a writable `/tmp` on each host, and that each host can see the project folder):
 
 ```bash
 scripts/check_env.sh cluster.t2.khoury.conf
