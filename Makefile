@@ -1,8 +1,8 @@
-# Makefile  -
+# Makefile
 #
 #   make            release build (-O2) of every binary into build/
-#   make debug      AddressSanitizer + UBSan build into build-debug/ (use while developing)
-#   make tsan       ThreadSanitizer build into build-tsan/ (finds data races)
+#   make debug      AddressSanitizer build into build-debug/ (use while developing)
+#   make tsan       ThreadSanitizer build into build-tsan/ (needs libtsan, not installed on Khoury)
 #   make test       build and run all unit tests
 #   make clean
 
