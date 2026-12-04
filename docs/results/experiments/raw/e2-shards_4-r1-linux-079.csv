@@ -1,0 +1,2 @@
+label,threads,mix,dist,keys,duration,warmup,ops,throughput,p50_us,p99_us,errors
+linux-079,32,50,uniform,10000,30,3,430066,15921,479,11801,0
